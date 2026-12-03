@@ -10,7 +10,10 @@ Design and planning repo for the school canteen food-waste baseline platform
 | `docs/TICKETS.md` | **Start here for the build:** 16 MVP tickets, v1.1 backlog, traceability |
 | `docs/ARCHITECTURE.md` | How it is built (v0.3, MVP scope in §1.1): stack, layers, data, access, CI/CD, ADR index |
 | `docs/PLAYBOOK.md` | How we work ("Build With Me" method): gates, ticket loop, ship checklist |
-| `docs/BRIEF.md` | Product brief v3: problem, scope, formulas, constants (being cut to one page in MVP-02) |
+| `docs/BRIEF.md` | One-page brief: who it's for, MVP scope, user stories, done means |
+| `docs/DECISIONS.md` | Decision records ADR-001…016 |
+| `docs/BRIEF-v3.md` | Full v3 spec: formulas, constants, sources (formula reference for the MVP) |
+| `AGENTS.md` | House rules for any coding agent (`CLAUDE.md` points here) |
 | `docs/BRIEF-v2.md` | Earlier brief, superseded |
 | `mockups/` | Static, clickable mockups: 12 screens + 5 edge states (some screens are v1.1). Open `mockups/index.html`. |
 
