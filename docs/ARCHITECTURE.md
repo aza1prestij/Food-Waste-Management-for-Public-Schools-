@@ -1,8 +1,26 @@
 # ARCHITECTURE.md — School Canteen Food Waste Platform (SDG 12.3.1(b))
 
-> **Status:** Draft v0.1 for build kickoff · 3 Dec 2026
-> **Reads with:** `BRIEF.md` (what and why) · `AGENTS.md` (house rules) · `docs/METHODOLOGY.md` (formulas, constants, fixtures) · `docs/DATA-MODEL.md` (tables, fields) · `docs/DECISIONS.md` (ADR log)
-> **Rule:** If the code and this file disagree, fix one of them in the same PR.
+> **Status:** Draft v0.2 · aligned with `TICKETS.md` · 3 Dec 2026 (changelog in §19)
+> **Reads with:** `BRIEF.md` (what and why) · `AGENTS.md` (house rules) · `docs/METHODOLOGY.md` (formulas, constants, fixtures) · `docs/DATA-MODEL.md` (tables, fields) · `docs/DECISIONS.md` (ADR log) · `docs/TICKETS.md` (build order)
+> **Rule:** If the code and this file disagree, fix one of them in the same PR. If a ticket and this file disagree, **fix this file first**, then the ticket.
+
+---
+
+## 0. Document ownership
+
+Each topic has exactly one owner document. Other documents link to it instead of repeating it.
+
+| Topic | Owner | Notes |
+|---|---|---|
+| What we build and why (purpose, scope, user stories, "done means") | `BRIEF.md` (one page) | Until T02 lands, BRIEF v3 §1–4 stand in |
+| How it is built: stack, layers, tables, access, environments, CI | **this file** | Supersedes BRIEF v3 §5 and §7 |
+| Formulas, constants, citations, golden fixtures | `docs/METHODOLOGY.md` | Until T05 lands, BRIEF v3 §6 and §10 stand in |
+| Table and export field dictionary | `docs/DATA-MODEL.md` | Must match §7 here; this file wins on conflict |
+| Decisions | `docs/DECISIONS.md` | Other docs say "see ADR-0xx" |
+| Order and size of work | `docs/TICKETS.md` | Every ticket cites a section of its owner document: this file or an ADR for build work, BRIEF for capstone deliverables |
+| Weighing protocol content | `docs/SOP.md` | Rendered at `/sop` |
+
+A requirement in this file with no ticket is a **gap**. A ticket with no reference here is **scope creep**: add it here or move it to the backlog (`phase-2` / `phase-4` label). The two-way table at the end of `TICKETS.md` is re-checked at the end of every milestone.
 
 ---
 
@@ -12,7 +30,7 @@ A small, mobile-first web app that lets a 10–15 school pilot cohort:
 
 1. **Log** daily canteen food waste at the scale (pre-consumer kitchen + post-consumer plate), in under 60 seconds.
 2. **Log** compost / BSFL diversion and its economics (Bangi model).
-3. **See** standardised SDG 12.3.1(b) metrics per school and per cohort against the Hulu Selangor baseline and programme KPIs.
+3. **See** standardised SDG 12.3.1(b) metrics per school and per cohort against each school's baseline (ADR-013) and programme KPIs.
 4. **Export** a Food Waste Index Level 2–aligned CSV/JSON dataset.
 
 It covers framework **Phase 1 (Baseline Quantification)** and **Phase 3 (Value Recovery Logging)** only. Phase 2 (student LMS) and Phase 4 (policy) are out.
@@ -76,7 +94,7 @@ Everything runs in **Singapore** (Vercel `sin1`, Neon `aws-ap-southeast-1`) so t
 | Styling | Tailwind CSS | Mobile-first, no runtime cost |
 | Charts | Recharts (lazy-loaded on dashboard only) | Keeps `/log` light |
 | Unit tests | Vitest | Domain + schemas + access rules |
-| E2E | Playwright (smoke: sign-in → log audit → result card) | Guards the one critical path |
+| E2E | Playwright (smoke: sign-in → log audit → result card) | Guards the one critical path. Signs in via §8.4 |
 | CI | GitHub Actions | Typecheck, lint, test, build: required to merge |
 | Hosting | Vercel (Preview per PR, Production from `main`) | Git-connected, zero ops |
 | Errors | Vercel logs first; Sentry optional at M3 | Start simple |
@@ -122,38 +140,48 @@ Enforced with ESLint `no-restricted-imports` per folder. CI fails on a violation
 ├─ docs/
 │  ├─ METHODOLOGY.md         # formulas, constants, citations, golden fixtures
 │  ├─ DATA-MODEL.md          # tables, constraints, export dictionary
-│  ├─ DECISIONS.md           # ADR log (see §15)
+│  ├─ DECISIONS.md           # ADR log (see §16)
+│  ├─ TICKETS.md             # build order + two-way trace table
 │  ├─ SOP.md                 # Hulu Selangor weighing protocol (rendered at /sop)
-│  └─ RUNBOOK.md             # deploy, migrate, backup, restore
+│  └─ RUNBOOK.md             # deploy, migrate, backup, restore, pilot routines, first lead
 ├─ src/
 │  ├─ domain/                # PURE
 │  │  ├─ constants.ts        # every constant + citation + CONSTANTS_VERSION
 │  │  ├─ units.ts            # kg↔g, RM↔sen, branded types
 │  │  ├─ metrics.ts          # per-capita, per-portion, input-loss, annualise
-│  │  ├─ economics.ts        # RM loss, compost revenue, net margin
+│  │  ├─ economics.ts        # RM loss, diversion rate, compost yield, net margin
 │  │  ├─ methane.ts          # CH₄ potential, avoided, CO₂e
+│  │  ├─ baseline.ts         # resolveBaseline (ADR-013)
 │  │  ├─ kpi.ts              # KPI progress, FWI index
 │  │  ├─ aggregate.ts        # period + cohort roll-ups
 │  │  ├─ act672.ts           # state → statutory flag
 │  │  ├─ format.ts           # display formatting (no I/O)
-│  │  └─ *.test.ts           # incl. golden fixtures
+│  │  └─ *.test.ts           # incl. fixtures.test.ts (formula fixtures)
 │  ├─ schemas/               # Zod: school, audit, diversion, export, user
+│  │  └─ fixtures.test.ts    # validation fixtures (moved here from domain, ADR-015)
 │  ├─ db/
 │  │  ├─ schema.ts           # Drizzle tables, enums, constraints
 │  │  ├─ client.ts           # pooled Neon connection (server only)
 │  │  ├─ queries/            # typed read/write functions per table
-│  │  └─ seed/               # 10 demo schools matching Hulu Selangor totals
+│  │  └─ seed/               # 10 demo schools + one test user per role (non-prod only)
 │  ├─ server/
 │  │  ├─ auth.ts             # session → { userId, role, schoolIds, cohortId }
+│  │  ├─ test-auth.ts        # test-only sign-in (§8.4); refuses to load in production
 │  │  ├─ access.ts           # assertCanRead/Write(school), cohort scope
 │  │  ├─ services/           # logAudit, logDiversion, getDashboard, buildExport
 │  │  └─ errors.ts           # typed AppError → status code + safe message
 │  ├─ routes/                # file-based routes (see §9)
 │  └─ components/            # forms, result card, KPI cards, charts
+├─ scripts/
+│  └─ ops/                   # audit-coverage check, backup helper (§7.5, §13)
 ├─ drizzle/                  # generated SQL migrations (committed, reviewed)
 ├─ e2e/                      # Playwright smoke tests
-└─ .github/workflows/ci.yml
+└─ .github/
+   ├─ pull_request_template.md
+   └─ workflows/ci.yml
 ```
+
+`docs/SOP.md` is **written by the team** (T07) and **checked by someone who has run the Hulu Selangor weighing protocol** before `/sop` ships. The agent only renders it.
 
 ---
 
@@ -187,6 +215,7 @@ methaneAvoided(divertedAerobicG, c)     → m³ CH₄
 diversionRate(divertedG, totalG)        → ratio
 compostYield(outputG, divertedG)        → ratio
 netMargin(soldG, priceSenPerKg, costSen)→ sen
+resolveBaseline(baselineAudits, c)      → { total, post, source: 'school'|'reference', days }   (ADR-013)
 kpiProgress(currentPerCapita, baseline) → ratio (target ≥ 0.20 / 0.50)
 fwiIndex(currentPerCapita, baseline)    → index (baseline = 100)
 aggregate(audits[], period)             → operating-day averages, sums, composition
@@ -194,15 +223,27 @@ aggregate(audits[], period)             → operating-day averages, sums, compos
 
 Division by zero (enrolment 0, no input weight) returns `null`, never `Infinity`/`NaN`. The UI renders `null` as "—".
 
+**Baseline rule (ADR-013).** `resolveBaseline` takes the school's audits inside `baseline_start…baseline_end`:
+- **≥ 10 operating days with data** → the school's own per-capita (Σ g ÷ Σ enrolment-days), for total and for post-consumer; `source = 'school'`.
+- **Fewer than 10** → total per-capita falls back to the reference `BASELINE_G_PER_STUDENT_DAY` (12.2); `source = 'reference'`. There is **no reference value for post-consumer only**, so the **20% plate-waste KPI returns `null`** ("needs 10 baseline days") until the school's own baseline exists. The FWI index and 50% SDG trajectory use total per-capita and work with either source.
+- The UI always labels which baseline is in use.
+
 ### 6.3 Constants and versioning
 
 - All constants live in `constants.ts` with a citation comment (author, year, table/page).
 - `CONSTANTS_VERSION` (e.g. `"2026.12-1"`) is bumped whenever a constant changes. It is written into every export and shown in the dashboard footer.
-- Pending decisions (BRIEF v3 §6.1: 190 vs 365 days, GWP 25, dropping the unexplained 0.53 m³ figure, per-school RM formula, landfill-only CH₄) are resolved in `docs/DECISIONS.md` **before** the golden fixtures are frozen (milestone M0).
+- Pending decisions (ADR-005 to ADR-009: 190 vs 365 days, GWP 25, dropping the unexplained 0.53 m³ figure, per-school RM formula, landfill-only CH₄) are resolved in `docs/DECISIONS.md` **before** the golden fixtures are frozen (M0).
 
 ### 6.4 Golden fixtures
 
-The BRIEF v3 §6.3 fixtures (Hulu Selangor cohort, per-school CH₄ 0.6015 m³/day, 365-day traceability 3.94 t, 190-day default 2.05 t, 2.318 kg/student/yr, Bangi 38.7% yield / RM1,315, validation rejects) live in `src/domain/fixtures.test.ts`. **CI fails if any fixture drifts.** 100% line coverage is required on `src/domain`.
+Fixtures are split by layer so `src/domain` never imports Zod (ADR-015):
+
+| File | Fixtures |
+|---|---|
+| `src/domain/fixtures.test.ts` | Hulu Selangor cohort (RM/kg 1.93, RM 3,719.82/school/yr), per-school CH₄ 0.6015 m³/day, 365-day traceability 3.94 t, 190-day default 2.05 t, 2.318 kg/student/yr, Bangi 38.7% yield / RM1,315, baseline rule (9 vs 10 days) |
+| `src/schemas/fixtures.test.ts` | Validation rejects: negative kg, kg > 500/stream/day, enrolment = 0, categories > plate total, future date |
+
+Both run in M1. **CI fails if any fixture drifts.** 100% line coverage is required on `src/domain`.
 
 ---
 
@@ -220,6 +261,8 @@ The BRIEF v3 §6.3 fixtures (Hulu Selangor cohort, per-school CH₄ 0.6015 m³/d
 | `audit_events` | Append-only change log | `actor_id, entity, entity_id, action, before, after, at` |
 
 Users themselves live in Neon Auth; `memberships` links them to our data.
+
+**Every write** to `schools`, `waste_audits`, `diversion_logs` and `memberships` writes an `audit_events` row **in the same transaction**.
 
 ### 7.2 "Never break" rules as database constraints
 
@@ -242,13 +285,15 @@ Each audit stores the **enrolment and portions in force that day**. Editing a sc
 ### 7.4 Migrations and branches
 
 - Change `schema.ts` → `npm run db:generate` → commit the SQL file → review it in the PR.
-- Each Vercel Preview gets its own **Neon branch** (Vercel–Neon integration), migrated and seeded with the 10 demo schools.
+- Each Vercel Preview gets its own **Neon branch** (Vercel–Neon integration), migrated and seeded with the 10 demo schools **and one test user per role** (§8.3).
 - Production migrations follow `docs/RUNBOOK.md`: branch prod → rehearse → `pg_dump` backup → apply at a quiet hour → keep the branch 1–2 days. **A human runs production migrations; the agent never has production credentials.**
 - Prefer additive changes (add column → backfill → switch reads → drop later).
 
 ### 7.5 Backups
 
-Neon point-in-time restore is the first line. On top of that: a weekly `pg_dump` to storage only the team can reach, and **one rehearsed restore before the pilot starts**.
+Neon point-in-time restore is the first line. On top of that:
+- **One rehearsed restore before the pilot starts** (T60).
+- **Weekly `pg_dump`** during the pilot to storage only the team can reach. This is a **pilot routine** (T61) with a named owner and a calendar slot, recorded in `RUNBOOK.md`. A human runs it with production credentials; `scripts/ops/` holds the helper.
 
 ---
 
@@ -262,7 +307,7 @@ Neon point-in-time restore is the first line. On top of that: a weekly `pg_dump`
 | `coordinator` | Own school: read/create/edit audits and diversion; edit school profile; export own school |
 | `lead` | Whole cohort: read all, export cohort, invite and assign users |
 
-Accounts are **invite-only**. A lead invites by email and assigns role + school. No self-sign-up.
+Accounts are **invite-only** (ADR-010). Self sign-up is **switched off** in Neon Auth. A lead invites by email and assigns role + school.
 
 ### 8.2 The access check pattern
 
@@ -279,13 +324,30 @@ return services.logAudit(session, input);             // only now touch the DB
 - Asking for another school's record returns **404, not 403**, so IDs cannot be probed.
 - Access rules have their own Vitest suite: for every table × role, one allowed case and one denied case.
 
+### 8.3 Account bootstrap
+
+Invites (`/admin/users`) only exist from M3, but tests and previews need users from M2.
+
+| Environment | How users exist |
+|---|---|
+| Local / dev / preview | `npm run db:seed-users` creates **one `lead`, one `coordinator`, one `field`** user (fixed test emails) with memberships in the demo cohort. Runs automatically with the preview seed. **Refuses to run when `VERCEL_ENV=production`.** |
+| Production | The **first lead** is created by a maintainer following a `RUNBOOK.md` step (create Neon Auth user + insert one `memberships` row, with an `audit_events` row). Every later account comes through `/admin/users`. |
+
+### 8.4 Test-only sign-in (preview and dev only)
+
+Magic links cannot be clicked by Playwright. `src/server/test-auth.ts` exposes a sign-in endpoint that issues a session for a **seeded test user only** (§8.3), and only when **all** of these hold (ADR-014):
+- `VERCEL_ENV` is not `production`, **and**
+- `E2E_AUTH_SECRET` is set and matches the request header.
+
+The module **throws at import time in production**, and a unit test proves it. `E2E_AUTH_SECRET` is set only in Vercel Preview and local `.env.local`, never in Production.
+
 ---
 
 ## 9. Routes and core flows
 
 | Route | Who | Purpose |
 |---|---|---|
-| `/` | all | Role-aware home: "Log today" button, latest result |
+| `/` | all | Role-aware home: "Log today" button, latest result (once logging exists) |
 | `/log` | field, coordinator | Daily audit form → result card |
 | `/log/:date` | field, coordinator | Edit an existing day |
 | `/diversion` | field, coordinator | Compost/BSFL period log + net margin |
@@ -317,11 +379,11 @@ Target: **≤ 2 network round-trips** from opening `/log` to seeing the result.
 
 ### 9.2 Dashboard
 
-Server loads scoped audits for the period → `domain.aggregate` → cards and trend. Measured metrics (kg, g/student, RM) and modelled metrics (CH₄, CO₂e) are in **visually separate cards**, and the modelled card carries the "theoretical ultimate potential; k = 0.078/yr; not actual emissions" note.
+Server loads scoped audits for the period → `domain.aggregate` → `domain.resolveBaseline` → cards and trend. Measured metrics (kg, g/student, RM) and modelled metrics (CH₄, CO₂e) are in **visually separate cards**, and the modelled card carries the "theoretical ultimate potential; k = 0.078/yr; not actual emissions" note. Every dashboard states **which baseline is in use** (school or reference) and shows `CONSTANTS_VERSION` in the footer.
 
 ### 9.3 Export
 
-`buildExport(session, scope, period)` → scoped query → `domain.aggregate` per school → validated against `ExportRow` Zod schema → CSV (UTF-8 with BOM for Excel) or JSON. Columns follow BRIEF v3 §7.3 plus `constants_version` and `generated_at`. The same schema drives a Vitest snapshot test.
+`buildExport(session, scope, period)` → scoped query → `domain.aggregate` per school → validated against `ExportRow` Zod schema → CSV (UTF-8 with BOM for Excel) or JSON. Columns follow BRIEF v3 §7.3 plus `baseline_source`, `constants_version` and `generated_at`. The same schema drives a Vitest snapshot test.
 
 Cohort per-capita is computed as **Σ grams ÷ Σ enrolment-days**, not an average of school averages (documented in `METHODOLOGY.md`).
 
@@ -345,8 +407,8 @@ The server **never trusts** client-side validation; it re-parses every request.
 
 | Env | Vercel | Database | Who has credentials |
 |---|---|---|---|
-| Local | `npm run dev` | Neon **dev** branch, seeded | Developer + agent |
-| Preview | Per PR | Neon branch per preview (auto-created) | Vercel only |
+| Local | `npm run dev` | Neon **dev** branch, seeded (schools + test users) | Developer + agent |
+| Preview | Per PR | Neon branch per preview (auto-created, seeded) | Vercel only |
 | Production | `main` | Neon `main` | Vercel + named maintainers only |
 
 **Variables** (`.env.example` lists names, never values):
@@ -356,6 +418,7 @@ DATABASE_URL            # pooled, server only
 DATABASE_URL_UNPOOLED   # migrations only
 NEON_AUTH_*             # auth project keys, server only
 APP_BASE_URL
+E2E_AUTH_SECRET         # Local + Preview ONLY. Never set in Production (§8.4)
 ```
 
 Rules (from AGENTS.md / the five gates):
@@ -368,18 +431,18 @@ Rules (from AGENTS.md / the five gates):
 ## 12. CI/CD
 
 ```
-feature branch ──PR──▶ GitHub Actions ──▶ Vercel Preview (+ Neon branch)
+feature branch ──PR──▶ GitHub Actions ──▶ Vercel Preview (+ Neon branch, seeded)
                           │ tsc --noEmit                 │ smoke test (RUNBOOK)
                           │ eslint (incl. layer rules)   │ different-model review
                           │ vitest (domain 100% lines)   ▼
                           │ build                     merge ──▶ Production
-                          │ playwright smoke (on preview URL)
+                          │ playwright smoke (on preview URL, §8.4 sign-in)
 ```
 
 - Trunk-based: short branches, squash-merge to `main`.
-- All CI checks are **required** before merge.
-- Every PR description includes the Preview link and the ticket.
-- A **different model** from the builder reviews the raw diff + ticket before merge.
+- All CI checks are **required** before merge (branch protection on `main`).
+- **PR template** (`.github/pull_request_template.md`) asks for: ticket ID · Preview link · architecture refs · checkbox *"Changes architecture? → ARCHITECTURE.md updated in this PR"* · checkbox *"New formula/constant? → fixture + citation"* · different-model review done.
+- A **different model** from the builder reviews the raw diff + ticket before merge, and checks the ticket's architecture refs.
 
 ---
 
@@ -388,7 +451,7 @@ feature branch ──PR──▶ GitHub Actions ──▶ Vercel Preview (+ Neon
 - Typed `AppError` (`Unauthorized`, `Forbidden`, `NotFound`, `Validation`, `Conflict`) → correct HTTP status + a polite message. Detail goes to server logs only.
 - No empty `catch` blocks. A failed save shows "Not saved. Your numbers are still here. Try again." and keeps the form state.
 - Structured `console` logs (JSON: route, userId hash, schoolId, outcome, ms) → Vercel logs. Sentry added at M3 if needed.
-- Weekly silent-failure check during the pilot: count audits in DB vs. operating days expected.
+- **Weekly silent-failure check** during the pilot: `scripts/ops/audit-coverage` counts audits per school in the DB vs. operating days expected and lists the gaps. It is a **pilot routine** (T61) with a named owner, run alongside the weekly backup.
 
 ---
 
@@ -398,7 +461,7 @@ feature branch ──PR──▶ GitHub Actions ──▶ Vercel Preview (+ Neon
 - Charts are lazy-loaded and only on dashboard routes.
 - Layout tested at **360 px** width; tap targets ≥ 44 px; large numeric inputs.
 - Accessible chart palette; numbers are always also shown as text.
-- **Language:** all UI strings go through a small `t()` helper from day one, with `en` first. A `ms` (Bahasa Melayu) file can be added without touching components (open question in BRIEF §11).
+- **Language:** all UI strings go through a small `t()` helper from the first UI ticket, with `en` first. A `ms` (Bahasa Melayu) file can be added without touching components (open question in BRIEF §11).
 - **Offline:** not in MVP. Fallback is the paper weighing sheet from the SOP, entered later (the logger accepts past dates). Revisit if UAT shows connectivity loss at the canteen.
 
 ---
@@ -409,14 +472,15 @@ feature branch ──PR──▶ GitHub Actions ──▶ Vercel Preview (+ Neon
 - All DB access server-side; scope filters on every query (§8.2).
 - HTTPS only; secure, `HttpOnly`, `SameSite=Lax` session cookies (managed by Neon Auth).
 - CSRF protection on mutations via the framework's server-function mechanism + same-site cookies.
-- `audit_events` records who changed what, for data-quality disputes in the pilot.
+- `audit_events` records who changed what (§7.1), for data-quality disputes in the pilot.
+- Test-only sign-in cannot exist in production (§8.4).
 - Data ownership after the pilot (school / PPD / SWCorp) is an open question; the export format is the portability guarantee.
 
 ---
 
 ## 16. Decision log (ADR index)
 
-Recorded in full in `docs/DECISIONS.md`. Status at kickoff:
+Recorded in full in `docs/DECISIONS.md`.
 
 | ID | Decision | Status |
 |---|---|---|
@@ -432,8 +496,11 @@ Recorded in full in `docs/DECISIONS.md`. Status at kickoff:
 | ADR-010 | Invite-only accounts; no self-sign-up | Proposed |
 | ADR-011 | Region: Singapore for both Vercel and Neon | Proposed |
 | ADR-012 | No offline mode in MVP; paper fallback | Proposed |
+| ADR-013 | Baseline: school's own after ≥ 10 baseline days, else reference 12.2 g; plate-waste KPI needs own baseline | **Accepted 3 Dec 2026** (plate-waste `null` rule: confirm) |
+| ADR-014 | Test-only sign-in on dev/preview, impossible in production | **Accepted 3 Dec 2026** |
+| ADR-015 | Validation fixtures live in `src/schemas`; Zod schemas move to M1 | **Accepted 3 Dec 2026** |
 
-ADR-003 to ADR-009 must be **Accepted before M1's fixtures are frozen** (M0).
+ADR-001 and ADR-002 must be **Accepted before T10**. ADR-003 to ADR-009 must be **Accepted before T22 freezes the fixtures**.
 
 ---
 
@@ -441,11 +508,11 @@ ADR-003 to ADR-009 must be **Accepted before M1's fixtures are frozen** (M0).
 
 | Milestone | Architecture delivered |
 |---|---|
-| **M0 Decisions locked** | ADR-001…012 accepted; `AGENTS.md`, one-page `BRIEF.md`, `METHODOLOGY.md`, `DATA-MODEL.md` split out |
-| **M1 Repo, engine, skeleton** | Repo + CI with layer lint rules; `src/domain` complete with golden fixtures green; Neon dev branch; hello page live on Vercel production |
-| **M2 Core flows on Preview** | `schema.ts` + first migration; seed of 10 demo schools; auth + memberships; `/log`, `/diversion`, `/schools/:id`; access-rule test suite |
-| **M3 Pilot-ready** | `/dashboard` with KPI + FWI index; `/export` validated against §9.3; `/sop`; `/admin/users`; Playwright smoke in CI; Lighthouse ≥ 85; backup + rehearsed restore; RUNBOOK complete |
-| **M4 Capstone package** | Architecture and methodology diagrams exported for the paper; data dictionary final |
+| **M0 Decisions locked** | ADR-001…015 accepted; `AGENTS.md`, one-page `BRIEF.md`, `METHODOLOGY.md`, `DATA-MODEL.md` split out; `SOP.md` drafted and checked |
+| **M1 Repo, engine, skeleton** | Repo + CI with layer lint rules + PR template; `src/domain` complete (incl. `baseline.ts`) with formula fixtures green; **`src/schemas` with validation fixtures green**; Neon dev branch; hello page live on Vercel production |
+| **M2 Core flows on Preview** | `schema.ts` + first migration; seed of 10 demo schools; auth + memberships; **seeded test user per role (§8.3)**; `/log`, `/diversion`, `/schools/:id`; access-rule test suite |
+| **M3 Pilot-ready** | `/dashboard` with KPI + FWI index; `/export` validated against §9.3; `/sop`; `/admin/users`; **test-only sign-in (§8.4)**; Playwright smoke in CI; Lighthouse ≥ 85; backup + rehearsed restore; **pilot routines (weekly backup + coverage check) owned and scheduled**; first lead created in production; RUNBOOK complete |
+| **M4 Capstone package** | Architecture and methodology diagrams exported for the paper; data dictionary final. (Demo walkthrough and paper corrections are capstone deliverables owned by BRIEF, not architecture.) |
 
 ---
 
@@ -460,3 +527,25 @@ ADR-003 to ADR-009 must be **Accepted before M1's fixtures are frozen** (M0).
 | First-order-decay methane model | Needs multi-year data; disclaimer suffices | Phase 4 policy work |
 | Student accounts / LMS | Phase 2 scope | After pilot evaluation |
 | Offline / PWA sync | Adds conflict-resolution complexity | UAT shows no signal at canteens |
+| Automated scheduled backups / cron | Human-run weekly routine is enough for 10–15 schools | Pilot extends beyond one district or one term |
+
+---
+
+## 19. Changelog
+
+**v0.2 — 3 Dec 2026 (alignment with TICKETS.md)**
+- §0 new: document ownership table and gap / scope-creep rule.
+- §5: added `baseline.ts`, `src/schemas/fixtures.test.ts`, `test-auth.ts`, `scripts/ops/`, `docs/TICKETS.md`, PR template; named the owner and checker of `SOP.md`.
+- §6.2: added `resolveBaseline` and the ADR-013 baseline rule; `diversionRate` assigned to `economics.ts`.
+- §6.4: validation fixtures moved from `src/domain` to `src/schemas` (fixes the contradiction with §4's "domain never imports Zod"); both fixture sets run in M1 (ADR-015).
+- §7.1: every write to the four mutable tables writes `audit_events` in the same transaction.
+- §7.4, §11: previews and dev are seeded with test users; `E2E_AUTH_SECRET` added (Local + Preview only).
+- §7.5, §13: weekly backup and weekly coverage check made pilot routines with an owner (T61).
+- §8.1: self sign-up switched off. §8.3 new: account bootstrap. §8.4 new: test-only sign-in (ADR-014).
+- §9, §9.2, §9.3: home "latest result" arrives with logging; dashboards label the baseline in use; export adds `baseline_source`.
+- §12: PR template contents; branch protection; reviewer checks architecture refs.
+- §16: ADR-013, 014, 015 added; gating rules for T10 and T21.
+- §17: M1 gains schemas + PR template; M2 gains seeded test users; M3 gains test-only sign-in, pilot routines, first production lead.
+- §18: automated backups listed as not built.
+
+**v0.1 — 3 Dec 2026** — first draft for build kickoff.

@@ -2,7 +2,13 @@
 
 > **Status:** Build kickoff · **Version:** v3 (supersedes `BRIEF-v2.md`) · **Date:** 3 Dec 2026
 > **Capstone:** Sustainability Ecosystem Framework for Food Waste in Malaysian Public Schools
-> **Source of truth for:** scope, formulas, constants, data model, acceptance criteria. If code and this file disagree, fix one of them in the same PR.
+
+> ⚠️ **Superseded in part (3 Dec 2026).** This file is being split up (tickets T02, T05, T06). Until then, use it as follows:
+> - **§5 Architecture & Stack** and **§7 Data Model** are **superseded by `ARCHITECTURE.md` v0.2**. Where they differ (Next.js vs TanStack Start, Auth.js/Supabase vs Neon Auth, kg columns vs integer grams + snapshots, `users` vs `memberships`), `ARCHITECTURE.md` wins.
+> - **§6.3 "Validation" fixture** now lives in `src/schemas/fixtures.test.ts`, not in the domain module (ADR-015).
+> - **§1–4** remain the reference for purpose and scope until the one-page `BRIEF.md` (T02) replaces them.
+> - **§6 and §10** (formulas, constants, sources) remain the reference until `docs/METHODOLOGY.md` (T05) replaces them. Baseline rule: see ADR-013 in `ARCHITECTURE.md` §6.2.
+> - **§8 Milestones**: use `ARCHITECTURE.md` §17 and `TICKETS.md`.
 
 ---
 
@@ -66,6 +72,8 @@
 ---
 
 ## 5. Architecture & Stack
+
+> **Superseded by `ARCHITECTURE.md` v0.2 (§3–§5).** Kept for history only.
 
 | Layer | Choice |
 |---|---|
@@ -157,11 +165,13 @@ export const ACT_672_STATES = [
 | Engine CO₂e (default) | 0.6015 m³ × 190 d, GWP 25 | 2.05 t CO₂e (±0.05) |
 | Per student annual | 12.2 g × 190 | 2.318 kg |
 | Bangi compost | 339.5 kg in → 131.5 kg out, RM10/kg | yield 38.7%; revenue RM1,315 |
-| Validation | negative kg, kg > 500/day, enrolment = 0 | rejected by Zod |
+| Validation | negative kg, kg > 500/day, enrolment = 0 | rejected by Zod *(lives in `src/schemas/fixtures.test.ts`, ADR-015)* |
 
 ---
 
 ## 7. Data Model
+
+> **Superseded by `ARCHITECTURE.md` v0.2 (§7) and, once written, `docs/DATA-MODEL.md`.** Storage is integer grams / sen with daily snapshots; users are linked via `memberships`. §7.3 export columns remain the reference until DATA-MODEL.md exists (plus `baseline_source`, `constants_version`, `generated_at`).
 
 ### 7.1 Tables
 - **`schools`**: `id, name, district, state, act672 (bool, derived), level ('primary'|'secondary'), enrolment, avg_daily_portions, recovery_setup, baseline_start, baseline_end, cohort_id, created_at`
@@ -182,6 +192,8 @@ export const ACT_672_STATES = [
 ---
 
 ## 8. Milestones & Acceptance Criteria
+
+> **Superseded by `ARCHITECTURE.md` v0.2 §17 and `TICKETS.md`.** Kept for history.
 
 | # | Milestone | Done when… |
 |---|---|---|
@@ -224,4 +236,4 @@ export const ACT_672_STATES = [
 1. Pilot district: Hulu Selangor (same as the baseline study) or a fresh district for external validity?
 2. Who owns the data once the pilot ends (school, PPD or SWCorp)? This affects hosting and the export format.
 3. Bahasa Melayu UI at launch, or English first with BM strings in M3?
-4. Neon or Supabase (Supabase bundles auth and storage; Neon is lighter)?
+4. ~~Neon or Supabase (Supabase bundles auth and storage; Neon is lighter)?~~ → ADR-002 (proposed: Neon + Neon Auth).
