@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Log daily audit · Sisa Kantin mockups</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"><link rel="stylesheet" href="app.css"><style>
+input:focus{outline:2px solid #1F6F4A;outline-offset:1px}
+</style></head><body class="phone"><div class="phone-shell"><div class="c10"><header class="c2e"><a class="c2f" href="02-Home.html" aria-label="Back to home"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a><div class="ce"><div class="c30">Log daily audit</div><div class="c1d">SK Contoh Satu · Thu 3 Dec 2026</div></div></header><main class="c31"><div class="c32"><span class="c33">Enrolment 830</span><span class="c33">Portions 1,583</span><button class="c34" type="button">Change for today</button></div><div class="c35"><label class="c8" for="pre">Pre-consumer (kitchen) waste</label><div class="c36"><input class="c37" id="pre" inputmode="decimal" value="4.6"><span class="c38">kg</span></div><div class="c1d">Prep scraps, overcooked and unsold food. Weigh before service ends.</div></div><div class="c35"><label class="c8" for="post">Post-consumer (plate) waste</label><div class="c36"><input class="c37" id="post" inputmode="decimal" value="5.1"><span class="c38">kg</span></div><button class="c39" type="button">+ Split by staple / vegetable / protein / other (optional)</button></div><div data-if="gramsWarning" hidden><div class="c3a" role="alert"><strong>Did you mean grams?</strong> <span data-bind="gPerStudent">11.7</span> g per student is more than 10× the baseline. Check the scale shows kg.
+</div></div><div class="c35"><label class="c8" for="input">Total food prepared <span class="c3b">(optional)</span></label><div class="c3c"><input class="c3d" id="input" inputmode="decimal" value="58.0"><span class="c3e">kg</span></div></div><fieldset class="c3f"><legend class="c40">Where did it go?</legend><div class="c41"><button class="c42" type="button" aria-pressed="true"><span data-bind="p.label">Landfill bin</span></button><button class="c43" type="button" aria-pressed="false"><span data-bind="p.label">Aerobic compost</span></button><button class="c43" type="button" aria-pressed="false"><span data-bind="p.label">BSFL</span></button><button class="c43" type="button" aria-pressed="false"><span data-bind="p.label">Other</span></button></div></fieldset></main><footer class="c44"><div class="c45"><span>Total <strong class="c46"><span data-bind="total">9.7</span> kg</strong></span><span><strong class="c46"><span data-bind="gPerStudent">11.7</span> g</strong>/student · <strong class="c46"><span data-bind="gPerPortion">6.1</span> g</strong>/portion</span></div><a class="c47" href="04-Result.html">Save audit</a></footer></div></div><a class="mock-bar" href="index.html">All screens</a><script>
+(function(){
+var enrol=830, portions=1583;
+var pre=document.getElementById('pre'), post=document.getElementById('post');
+function set(k,v){document.querySelectorAll('[data-bind="'+k+'"]').forEach(function(e){e.textContent=v;});}
+function upd(){
+var t=(parseFloat(pre.value)||0)+(parseFloat(post.value)||0);
+var gs=t*1000/enrol, gp=t*1000/portions;
+set('total',t.toFixed(1)); set('gPerStudent',gs.toFixed(1)); set('gPerPortion',gp.toFixed(1));
+var w=document.querySelector('[data-if="gramsWarning"]'); if(w) w.hidden=!(gs>122);
+}
+pre.addEventListener('input',upd); post.addEventListener('input',upd);
+var btns=document.querySelectorAll('fieldset button');
+btns.forEach(function(b){b.addEventListener('click',function(){
+btns.forEach(function(o){o.setAttribute('aria-pressed','false');o.style.background='#FFFFFF';o.style.border='1.5px solid #C9CEC9';o.style.color='#1B1F1D';});
+b.setAttribute('aria-pressed','true');b.style.background='#E7F1EC';b.style.border='2px solid #1F6F4A';b.style.color='#16533A';
+});});
+})();
+</script></body></html>
