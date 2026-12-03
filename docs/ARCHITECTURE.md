@@ -2,7 +2,7 @@
 
 > **Status:** Draft v0.3 · **MVP scope** (ADR-016) · aligned with `TICKETS.md` · 3 Dec 2026 (changelog in §19)
 > **Reading tip:** anything marked **(v1.1)** is designed but **not built in the MVP**. §1.1 lists exactly what is in.
-> **Reads with:** `BRIEF.md` (what and why) · `AGENTS.md` (house rules) · `docs/METHODOLOGY.md` (formulas, constants, fixtures) · `docs/DATA-MODEL.md` (tables, fields) · `docs/DECISIONS.md` (ADR log) · `docs/TICKETS.md` (build order)
+> **Reads with:** `docs/BRIEF.md` (what and why) · `AGENTS.md` (house rules, repo root) · `docs/DECISIONS.md` (ADR log) · `docs/TICKETS.md` (build order) · `docs/PLAYBOOK.md` (how we work). All docs live in `docs/`; only `AGENTS.md`, `CLAUDE.md` and `README.md` sit at the repo root.
 > **Rule:** If the code and this file disagree, fix one of them in the same PR. If a ticket and this file disagree, **fix this file first**, then the ticket.
 
 ---
@@ -15,7 +15,7 @@ Each topic has exactly one owner document. Other documents link to it instead of
 |---|---|---|
 | What we build and why (purpose, scope, user stories, "done means") | `BRIEF.md` (one page) | Until MVP-02 lands, BRIEF v3 §1–4 stand in, read with §1.1 here |
 | How it is built: stack, layers, tables, access, environments, CI | **this file** | Supersedes BRIEF v3 §5 and §7 |
-| Formulas, constants, citations, golden fixtures | BRIEF v3 §6 and §10 (MVP) → `docs/METHODOLOGY.md` (v1.1) | Code citations in `constants.ts` are the working record |
+| Formulas, constants, citations, golden fixtures | `docs/BRIEF-v3.md` §6 and §10 (MVP) → `docs/METHODOLOGY.md` (v1.1) | Code citations in `constants.ts` are the working record |
 | Table and export field dictionary | §7 and §9.3 here (MVP) → `docs/DATA-MODEL.md` (v1.1) | — |
 | Decisions | §16 here (MVP) → `docs/DECISIONS.md` (written in MVP-02) | Other docs say "see ADR-0xx" |
 | Order and size of work | `docs/TICKETS.md` | Every ticket cites a section of its owner document: this file or an ADR for build work, BRIEF for capstone deliverables |
@@ -153,18 +153,25 @@ Enforced with ESLint `no-restricted-imports` per folder. CI fails on a violation
 
 ```
 /
-├─ AGENTS.md                 # house rules for any AI agent (CLAUDE.md → "Read AGENTS.md")
-├─ BRIEF.md                  # one-page brief
-├─ ARCHITECTURE.md           # this file
+├─ AGENTS.md                 # house rules for any AI agent (root, where agents look)
+├─ CLAUDE.md                 # one line: "Read AGENTS.md"
+├─ README.md                 # what's here + links to docs/
 ├─ .env.example              # variable NAMES only
 ├─ drizzle.config.ts
+├─ vercel.json
+├─ mockups/                  # static design mockups (pre-build; see MVP-04)
 ├─ docs/
-│  ├─ METHODOLOGY.md         # formulas, constants, citations, golden fixtures
-│  ├─ DATA-MODEL.md          # tables, constraints, export dictionary
+│  ├─ BRIEF.md               # one-page brief
+│  ├─ BRIEF-v3.md            # full v3 spec: formula reference for the MVP (§0)
+│  ├─ BRIEF-v2.md            # superseded
+│  ├─ ARCHITECTURE.md        # this file
+│  ├─ PLAYBOOK.md            # how we work
 │  ├─ DECISIONS.md           # ADR log (see §16)
 │  ├─ TICKETS.md             # build order + two-way trace table
-│  ├─ SOP.md                 # Hulu Selangor weighing protocol (rendered at /sop)
-│  └─ RUNBOOK.md             # deploy, migrate, backup, restore, pilot routines, first lead
+│  ├─ RUNBOOK.md             # deploy, migrate, backup, restore, add users, weekly routines
+│  ├─ METHODOLOGY.md         # (v1.1) formulas, constants, citations, golden fixtures
+│  ├─ DATA-MODEL.md          # (v1.1) tables, constraints, export dictionary
+│  └─ SOP.md                 # (v1.1) Hulu Selangor weighing protocol (rendered at /sop)
 ├─ src/
 │  ├─ domain/                # PURE
 │  │  ├─ constants.ts        # every constant + citation + CONSTANTS_VERSION
@@ -247,6 +254,7 @@ Division by zero (enrolment 0, no input weight) returns `null`, never `Infinity`
 **Baseline rule (ADR-013).** `resolveBaseline` takes the school's audits inside `baseline_start…baseline_end`:
 - **≥ 10 operating days with data** → the school's own per-capita (Σ g ÷ Σ enrolment-days), for total and for post-consumer; `source = 'school'`.
 - **Fewer than 10** → total per-capita falls back to the reference `BASELINE_G_PER_STUDENT_DAY` (12.2); `source = 'reference'`. There is **no reference value for post-consumer only**, so the **20% plate-waste KPI returns `null`** ("needs 10 baseline days") until the school's own baseline exists. The FWI index and 50% SDG trajectory use total per-capita and work with either source.
+- **Baseline period:** for pilot schools, `baseline_start…baseline_end` is set to the **first 10 operating days of the pilot term**, so the school's own baseline (and the plate-waste KPI) appears from about week 3. Set when the school is added (RUNBOOK, MVP-16); the demo seed does the same.
 - The UI always labels which baseline is in use.
 
 ### 6.3 Constants and versioning
@@ -518,7 +526,7 @@ Recorded in full in `docs/DECISIONS.md`.
 | ADR-010 | Invite-only accounts; no self-sign-up | Proposed |
 | ADR-011 | Region: Singapore for both Vercel and Neon | Proposed |
 | ADR-012 | No offline mode in MVP; paper fallback | Proposed |
-| ADR-013 | Baseline: school's own after ≥ 10 baseline days, else reference 12.2 g; plate-waste KPI needs own baseline | **Accepted 3 Dec 2026** (plate-waste `null` rule: confirm) |
+| ADR-013 | Baseline: school's own after ≥ 10 baseline days, else reference 12.2 g; plate-waste KPI `null` until own baseline; baseline period = first 10 operating days of the pilot term | **Accepted 3 Dec 2026** |
 | ADR-014 | Test-only sign-in on dev/preview, impossible in production | Accepted 3 Dec 2026 · **deferred to v1.1** (ADR-016) |
 | ADR-015 | Validation fixtures live in `src/schemas`; Zod schemas move to M1 | **Accepted 3 Dec 2026** |
 | ADR-016 | MVP = Phase 1 only (log, result, school dashboard, CSV export) for 1–3 schools; everything in §1.1's right-hand column waits for v1.1 | **Accepted 3 Dec 2026** |
@@ -553,6 +561,10 @@ ADR-001 and ADR-002 must be **Accepted before MVP-03** (repo setup). ADR-003 to 
 ---
 
 ## 19. Changelog
+
+**v0.3.1 — 3 Dec 2026**
+- §5: docs live in `docs/`; only `AGENTS.md`, `CLAUDE.md`, `README.md` at root; `mockups/` and `vercel.json` listed; v3 brief becomes `docs/BRIEF-v3.md` (MVP-02).
+- §6.2, §16: ADR-013 fully accepted; baseline period = first 10 operating days of the pilot term.
 
 **v0.3 — 3 Dec 2026 (MVP cut, ADR-016)**
 - §1.1 new: MVP scope table; Phase 1 only; diversion, cohort dashboard, charts, JSON export, admin UI, `/sop`, school profile editing, Playwright, ops scripts and doc split-outs move to v1.1.

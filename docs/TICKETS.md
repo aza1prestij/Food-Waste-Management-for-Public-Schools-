@@ -29,9 +29,10 @@
 ### MVP-02 · One-page BRIEF, AGENTS.md, decisions
 **Outcome:** The build has a short brief, house rules and settled decisions.
 **Acceptance:**
-- One-page `BRIEF.md` (book template), scoped to the MVP (§1.1); sceptical-reviewer prompt run.
-- `AGENTS.md` with PLAYBOOK §6 rules; `CLAUDE.md` = "Read AGENTS.md".
-- `docs/DECISIONS.md` with ADR-001…016. **ADR-001, 002, 003–009, 013 Accepted**, incl. the ADR-013 plate-waste `null` rule.
+- One-page `docs/BRIEF.md` (book template), scoped to the MVP (§1.1); v3 spec kept as `docs/BRIEF-v3.md`; sceptical-reviewer prompt run.
+- `AGENTS.md` (repo root) with PLAYBOOK §6 rules; `CLAUDE.md` = "Read AGENTS.md".
+- `docs/DECISIONS.md` with ADR-001…016. **ADR-001, 002, 003–009, 013 Accepted.**
+- README links updated.
 **Out of scope:** METHODOLOGY/DATA-MODEL split (v1.1) · **Data:** none · **Risk:** medium (blocks build) · **Depends:** — · **Owner:** human + agent · **Refs:** §0, §1.1, §16
 
 ---
@@ -52,6 +53,7 @@
 **Acceptance:**
 - Vercel linked to GitHub, functions in `sin1`; preview per PR; production hello page over HTTPS.
 - `.env.example` with names only.
+- `vercel.json` currently serves `mockups/` as a static site: switch it to the app, and keep the mockups reachable (e.g. served at `/mockups` or as a separate Vercel project).
 - `drizzle.config.ts`; server-only `src/db/client.ts`; health check `select 1` on the **dev** branch.
 **Out of scope:** tables · **Data:** none · **Risk:** low · **Depends:** MVP-03, MVP-01 · **Owner:** agent + human (credentials) · **Refs:** §2, §3, §7.4, §11, ADR-011
 
@@ -91,7 +93,7 @@
 - `cohorts`, `schools`, `waste_audits`, `memberships`, `audit_events` per §7.1 (not `diversion_logs`), with every §7.2 constraint and the snapshot columns.
 - `npm run db:generate` → SQL committed; **never `push`**; applied to dev.
 - A test inserts one violating row per constraint and expects failure.
-- Idempotent seed: 1 cohort, 10 schools, ~20 days each; test that it averages 101.3 kg/day and 12.2 g/student/day; refuses to run in production.
+- Idempotent seed: 1 cohort, 10 schools, ~20 days each, baseline period = first 10 days; test that it averages 101.3 kg/day and 12.2 g/student/day; refuses to run in production.
 **Out of scope:** diversion table · **Data:** all MVP tables · **Risk:** medium · **Depends:** MVP-04, MVP-07 · **Owner:** agent · **Refs:** §7.1, §7.2, §7.3, §7.4
 
 ### MVP-09 · A database copy for each preview
@@ -162,6 +164,7 @@
 **Outcome:** The pilot can start, and we can recover if something goes wrong.
 **Acceptance:**
 - `RUNBOOK.md`: deploy; production migration (branch → rehearse → dump → apply → keep branch); add a user (Neon Auth + membership + audit event); weekly `pg_dump`; weekly audit-count SQL query; routine owner and calendar slot named.
+- Each pilot school added with `baseline_start…baseline_end` = first 10 operating days of the term (ADR-013).
 - One `pg_dump` **restored into a scratch branch**; main journey checked on it.
 - `/log` speed checked once on a mid-range phone on 4G (< 100 KB JS, interactive < 3 s).
 - Human runs the production migration; adds the lead and the 1–3 schools' coordinators and operators; PLAYBOOK §7 smoke test passes on production.
