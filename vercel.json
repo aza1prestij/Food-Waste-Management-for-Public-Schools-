@@ -1,4 +1,6 @@
 {
   "outputDirectory": "mockups",
-  "cleanUrls": false
+  "cleanUrls": false,
+  "installCommand": "echo 'mockups only: no install'",
+  "buildCommand": "echo 'mockups only: no build'"
 }
