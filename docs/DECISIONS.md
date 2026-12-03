@@ -1,7 +1,7 @@
 # DECISIONS.md — Architecture Decision Records
 
 > Owner of all decisions (ARCHITECTURE §0). Index and status mirror ARCHITECTURE §16; if they differ, fix both in the same PR.
-> **Statuses:** Proposed → Accepted → (Deferred / Superseded). An ADR marked **"Proposed — accept with MVP-02"** becomes Accepted when the MVP-02 pull request is approved; change its status line in that PR.
+> **Statuses:** Proposed → Accepted → (Deferred / Superseded). All MVP gating ADRs were accepted on 3 Dec 2026.
 > **Gates:** ADR-001, 002 before MVP-03 · ADR-003–009, 013 before MVP-07 freezes fixtures.
 
 | ID | Decision | Status |
@@ -10,14 +10,14 @@
 | 002 | Neon Postgres + Neon Auth | Accepted 3 Dec 2026 |
 | 003 | Integer grams and sen | Accepted |
 | 004 | Derived metrics computed on read | Accepted |
-| 005 | Methane annualised over 190 days; 365-day traceability test | Proposed — accept with MVP-02 |
-| 006 | GWP for CH₄ = 25 | Proposed — accept with MVP-02 |
-| 007 | Drop "0.53 m³ CH₄/day avoided" | Proposed — accept with MVP-02 |
-| 008 | Per-school RM/yr = cohort RM/day ÷ 10 × 190 | Proposed — accept with MVP-02 |
-| 009 | Only landfill-pathway waste counts toward CH₄ potential | Proposed — accept with MVP-02 |
-| 010 | Invite-only accounts | Proposed — accept with MVP-02 |
-| 011 | Singapore region for Vercel and Neon | Proposed — accept with MVP-02 |
-| 012 | No offline mode in MVP; paper fallback | Proposed — accept with MVP-02 |
+| 005 | Methane annualised over 190 days; 365-day traceability test | Accepted 3 Dec 2026 |
+| 006 | GWP for CH₄ = 25 | Accepted 3 Dec 2026 |
+| 007 | Drop "0.53 m³ CH₄/day avoided" | Accepted 3 Dec 2026 |
+| 008 | Per-school RM/yr = cohort RM/day ÷ 10 × 190 | Accepted 3 Dec 2026 |
+| 009 | Only landfill-pathway waste counts toward CH₄ potential | Accepted 3 Dec 2026 |
+| 010 | Invite-only accounts | Accepted 3 Dec 2026 |
+| 011 | Singapore region for Vercel and Neon | Accepted 3 Dec 2026 |
+| 012 | No offline mode in MVP; paper fallback | Accepted 3 Dec 2026 |
 | 013 | Baseline rule and baseline period | Accepted 3 Dec 2026 |
 | 014 | Test-only sign-in on dev/preview | Accepted 3 Dec 2026 · Deferred to v1.1 |
 | 015 | Validation fixtures in `src/schemas`; schemas built in M1 | Accepted 3 Dec 2026 |
@@ -53,49 +53,49 @@
 **Context.** The paper's 157 kg CH₄ → 3.9 t CO₂e/school/yr only works with 365 days of waste; every other figure uses 190 school days (≈ 82 kg CH₄ → 2.05 t).
 **Decision.** Engine uses 190 days. A fixture reproduces 3.94 t with `days = 365` so the paper's figure stays traceable. The paper is corrected (v1.1 capstone work).
 **Consequences.** Dashboard CO₂e is about half the paper's headline; the methodology note explains why.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-006 · GWP for CH₄ = 25
 **Context.** Sources cite 21–25 (AR2/AR4); AR5 = 28, AR6 = 27.9.
 **Decision.** `GWP_CH4 = 25`, matching the paper; shown in the UI as an assumption; overridable through the constants argument.
 **Consequences.** Consistent with the cited literature; a later switch to AR6 is one constant and a `CONSTANTS_VERSION` bump.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-007 · Drop the "0.53 m³ CH₄/day avoided" figure
 **Context.** The drafts state it without a derivation or source.
 **Decision.** Avoided CH₄ is computed from kg actually diverted to aerobic treatment. No 0.53 constant exists in code.
 **Consequences.** Restored only if a source is found. In the MVP (no diversion log), avoided CH₄ is not shown.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-008 · Per-school annual RM formula
 **Context.** The paper writes RM195.78/day × 190 = RM3,719.8/school/yr, but RM195.78 is the 10-school total.
 **Decision.** Per-school RM/yr = cohort RM/day ÷ 10 × 190 (= RM3,719.82). Fixture locks it.
 **Consequences.** The number is unchanged; the paper's formula is corrected.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-009 · Only landfill-pathway waste counts toward CH₄ potential
 **Context.** Each audit records a disposal pathway.
 **Decision.** Methane potential uses landfill-pathway grams only; aerobically diverted grams count toward avoided CH₄.
 **Consequences.** Schools that compost see lower potential, which is the point.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-010 · Invite-only accounts
 **Context.** A small, known pilot group; school data must stay private.
 **Decision.** No self sign-up (switched off in Neon Auth). In the MVP a maintainer adds users with a RUNBOOK script; `/admin/users` arrives in v1.1.
 **Consequences.** No stranger accounts; adding people needs a maintainer during the MVP.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-011 · Region: Singapore
 **Context.** Users are in Malaysia; server and database should sit together.
 **Decision.** Vercel functions in `sin1`, Neon in `aws-ap-southeast-1`.
 **Consequences.** Low latency to users and between server and DB.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-012 · No offline mode in MVP
 **Context.** Offline sync adds conflict handling; canteen connectivity is unknown.
 **Decision.** No offline mode. Operators use the paper sheet when offline and enter the day later (`/log` accepts earlier dates).
 **Consequences.** Revisit if UAT shows no signal at canteens.
-**Status.** Proposed — accept with MVP-02.
+**Status.** Accepted 3 Dec 2026.
 
 ## ADR-013 · Baseline rule and baseline period
 **Context.** The 12.2 g/student/day reference comes from one study and covers total waste only; there is no reference for plate waste alone.

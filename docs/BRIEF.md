@@ -3,7 +3,7 @@
 > MVP brief · 3 Dec 2026 · scope = ADR-016 · full spec and formulas: `docs/BRIEF-v3.md` · how it is built: `docs/ARCHITECTURE.md`
 
 ## Purpose
-**For:** Cikgu **[name — to fill in]**, sustainability coordinator at **SK [school — to fill in]** in Hulu Selangor. Her canteen operator weighs kitchen and plate waste on a paper sheet; she copies it into a spreadsheet when she has time.
+**For:** Cikgu Aina, sustainability coordinator at SK Contoh Satu in Hulu Selangor *(working persona: replace with the real coordinator and school once confirmed)*. Her canteen operator weighs kitchen and plate waste on a paper sheet; she copies it into a spreadsheet when she has time.
 **Problem today:** "I have weeks of weights on paper, but I can't tell the PPD whether our waste is going down, or what it is costing us."
 **Success looks like:** by week 4 of the pilot term she opens one screen and sees this term's **g/student/day against her school's own baseline**, without a spreadsheet, and sends the PPD a CSV they accept.
 
@@ -22,6 +22,8 @@
 - Offline mode, because the paper sheet is the fallback; revisit if UAT shows no signal at canteens.
 - Smart scales / IoT, because manual entry takes under 60 s; revisit beyond 50 schools.
 - Student accounts, learning modules, KPM single sign-on, policy tools, because they are Phases 2 and 4.
+- Bahasa Melayu screens, because pilot coordinators work in English; strings are ready for translation; revisit if operators struggle in UAT.
+- A separate history screen, because the dashboard's daily table and the date picker on `/log` cover it; revisit if users can't find past days.
 
 ## Functionality
 - As a **canteen operator**, I can log today's kitchen and plate waste in under a minute, so that weighing becomes a daily habit.
@@ -38,6 +40,9 @@
 **Money:** none. No payments, no paid AI calls.
 **Personal data:** staff names and emails only; **no student data**. Users see only their own school; the lead sees the pilot cohort (PDPA 2010).
 **Never break:** one record per school per day · no negative weights or > 500 kg per stream · plate categories never exceed the plate total · enrolment > 0 · every record belongs to a school · past results never change when enrolment changes.
+
+## Assumptions to check with the coordinator (this week)
+Weighing happens once a day, after the last meal break · the canteen operator logs it on their own smartphone · phone signal at the canteen is usable most days (paper sheet otherwise) · English screens are acceptable · the term has at least 10 operating days before any break.
 
 ## Done means
 On a phone, a canteen operator signs in from the email link → taps **Log today** → enters 4.8 kg kitchen and 5.3 kg plate waste → saves → sees **g/student, g/portion, RM lost and theoretical CH₄** → the coordinator opens the school dashboard and sees the day counted against the baseline → downloads a CSV that opens correctly in Excel.

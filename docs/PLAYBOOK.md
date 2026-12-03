@@ -10,7 +10,7 @@
 
 | Book step | What it produces | Our status |
 |---|---|---|
-| **0.0 Before class** | Password manager, 2FA, agent installed, starter repo chosen, setup check | ☐ To do (MVP-01) |
+| **0.0 Before class** | Password manager, 2FA, agent installed, starter repo chosen, setup check | ◐ Vercel team `nur-azalila` exists (mockups project live). Still to confirm: password manager, 2FA ×3, Neon project in Singapore, usage alerts (MVP-01) |
 | **1 Build the Brief** | One-page `BRIEF.md` + `AGENTS.md`/`CLAUDE.md` house rules | ◐ Drafted in MVP-02: one-page `docs/BRIEF.md`, `AGENTS.md`, `CLAUDE.md`; v3 spec kept as `docs/BRIEF-v3.md`. Sceptical-reviewer prompt still to run |
 | **2 System design** | Stack, client/server split, Git repo, Vercel region | ✅ ARCHITECTURE v0.3; ADR-001/002 accepted (`docs/DECISIONS.md`) |
 | **3 Database design** | Schema as code (Drizzle), constraints, roles grid, backups | ◐ In ARCHITECTURE §7–8 (DATA-MODEL.md split-out is v1.1) |
