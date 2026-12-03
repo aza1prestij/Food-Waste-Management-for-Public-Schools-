@@ -18,16 +18,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
+
+      # npm 10 can crash resolving this tree ("reading 'edgesOut'"); npm 11 fixes it.
+      - name: Use npm 11
+        run: npm install -g npm@11 && npm --version
 
       # Switch to `npm ci` once package-lock.json is committed.
       - name: Install
         run: |
           if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+      - name: Show npm debug log on install failure
+        if: ${{ failure() }}
+        run: tail -n 80 ~/.npm/_logs/*-debug-0.log || true
 
       - name: Upload lockfile (until it is committed)
         if: ${{ hashFiles('package-lock.json') != '' }}
