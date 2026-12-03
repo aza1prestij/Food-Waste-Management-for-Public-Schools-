@@ -24,3 +24,17 @@ Design and planning repo for the school canteen food-waste baseline platform
 - All schools, people and numbers are demo data. Nothing is saved.
 - Start the phone walkthrough at `02-Home.html`. On the Log screen the totals update live.
 - Source of truth for the designs is the Claude Design canvas; these pages are an export of it.
+
+## Development
+
+Requires Node 22.12+.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000 (also generates src/routeTree.gen.ts)
+npm run check      # build → typecheck → lint → test, same as CI
+```
+
+- `npm run typecheck` needs `src/routeTree.gen.ts`, so run `dev` or `build` once first.
+- `npm run lint` includes the layer rules from `docs/ARCHITECTURE.md` §4; `tests/layer-rules.test.ts` proves they work.
+- Read `AGENTS.md` before working with a coding agent.

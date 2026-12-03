@@ -156,9 +156,13 @@ Enforced with ESLint `no-restricted-imports` per folder. CI fails on a violation
 ├─ AGENTS.md                 # house rules for any AI agent (root, where agents look)
 ├─ CLAUDE.md                 # one line: "Read AGENTS.md"
 ├─ README.md                 # what's here + links to docs/
-├─ .env.example              # variable NAMES only
-├─ drizzle.config.ts
-├─ vercel.json
+├─ .env.example              # variable NAMES only (MVP-04)
+├─ package.json · tsconfig.json
+├─ vite.config.ts            # TanStack Start + React + Tailwind plugins
+├─ vitest.config.ts          # unit tests; separate so tests don't load the Start plugin
+├─ eslint.config.js          # incl. the §4 layer rules
+├─ drizzle.config.ts         # (MVP-04)
+├─ vercel.json               # mockups only until MVP-04
 ├─ mockups/                  # static design mockups (pre-build; see MVP-04)
 ├─ docs/
 │  ├─ BRIEF.md               # one-page brief
@@ -199,7 +203,11 @@ Enforced with ESLint `no-restricted-imports` per folder. CI fails on a violation
 │  │  ├─ services/           # logAudit, logDiversion, getDashboard, buildExport
 │  │  └─ errors.ts           # typed AppError → status code + safe message
 │  ├─ routes/                # file-based routes (see §9)
-│  └─ components/            # forms, result card, KPI cards, charts
+│  ├─ components/            # forms, result card, KPI cards, charts
+│  ├─ router.tsx             # getRouter()
+│  ├─ routeTree.gen.ts       # generated on dev/build; git-ignored
+│  └─ styles.css             # Tailwind entry
+├─ tests/                    # cross-cutting tests (e.g. layer-rules.test.ts proves §4)
 ├─ scripts/
 │  └─ ops/                   # audit-coverage check, backup helper (§7.5, §13)
 ├─ drizzle/                  # generated SQL migrations (committed, reviewed)
@@ -561,6 +569,9 @@ ADR-001 and ADR-002 must be **Accepted before MVP-03** (repo setup). ADR-003 to 
 ---
 
 ## 19. Changelog
+
+**v0.3.2 — 3 Dec 2026 (MVP-03)**
+- §5: root config files, `src/router.tsx`, `src/styles.css`, generated `routeTree.gen.ts` and `tests/` listed.
 
 **v0.3.1 — 3 Dec 2026**
 - §5: docs live in `docs/`; only `AGENTS.md`, `CLAUDE.md`, `README.md` at root; `mockups/` and `vercel.json` listed; v3 brief becomes `docs/BRIEF-v3.md` (MVP-02).

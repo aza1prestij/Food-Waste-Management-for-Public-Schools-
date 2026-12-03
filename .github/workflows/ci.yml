@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build, typecheck, lint, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # npm 10 can crash resolving this tree ("reading 'edgesOut'"); npm 11 fixes it.
+      - name: Use npm 11
+        run: npm install -g npm@11 && npm --version
+
+      # Switch to `npm ci` once package-lock.json is committed.
+      - name: Install
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+      - name: Show npm debug log on install failure
+        if: ${{ failure() }}
+        run: tail -n 80 ~/.npm/_logs/*-debug-0.log || true
+
+      - name: Upload lockfile (until it is committed)
+        if: ${{ hashFiles('package-lock.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-lock
+          path: package-lock.json
+          retention-days: 7
+
+      # Build first: it also generates src/routeTree.gen.ts, which typecheck needs.
+      - name: Build
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint (incl. layer rules)
+        run: npm run lint
+
+      - name: Test
+        run: npm test
