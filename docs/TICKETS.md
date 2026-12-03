@@ -53,6 +53,7 @@
 **Acceptance:**
 - Vercel linked to GitHub, functions in `sin1`; preview per PR; production hello page over HTTPS.
 - `.env.example` with names only.
+- Commit `package-lock.json` from the first local `npm install` (CI then uses `npm ci` automatically). Consider ESLint 10 at the same time: npm now flags ESLint 9 as unsupported.
 - Create a **new Vercel project** for the app in team `nur-azalila`. The mockups keep their own project (`sisa-kantin-mockups`, already live); move `vercel.json`'s mockup settings so that project keeps working.
 - `drizzle.config.ts`; server-only `src/db/client.ts`; health check `select 1` on the **dev** branch.
 **Out of scope:** tables · **Data:** none · **Risk:** low · **Depends:** MVP-03, MVP-01 · **Owner:** agent + human (credentials) · **Refs:** §2, §3, §7.4, §11, ADR-011
