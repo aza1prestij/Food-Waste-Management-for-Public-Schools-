@@ -3,11 +3,12 @@
 > **Status:** Build kickoff · **Version:** v3 (supersedes `BRIEF-v2.md`) · **Date:** 3 Dec 2026
 > **Capstone:** Sustainability Ecosystem Framework for Food Waste in Malaysian Public Schools
 
-> ⚠️ **Superseded in part (3 Dec 2026).** This file is being split up (tickets T02, T05, T06). Until then, use it as follows:
+> ⚠️ **Superseded in part (3 Dec 2026).** Use this file as follows:
+> - **MVP scope (ADR-016):** the MVP is **Phase 1 only**: logging, result card, school dashboard and CSV export, for 1–3 schools over one term. Diversion (Phase 3), cohort dashboard, JSON export and the rest wait for v1.1. See `ARCHITECTURE.md` §1.1. Where §3–4 below say otherwise, §1.1 wins.
 > - **§5 Architecture & Stack** and **§7 Data Model** are **superseded by `ARCHITECTURE.md` v0.2**. Where they differ (Next.js vs TanStack Start, Auth.js/Supabase vs Neon Auth, kg columns vs integer grams + snapshots, `users` vs `memberships`), `ARCHITECTURE.md` wins.
 > - **§6.3 "Validation" fixture** now lives in `src/schemas/fixtures.test.ts`, not in the domain module (ADR-015).
-> - **§1–4** remain the reference for purpose and scope until the one-page `BRIEF.md` (T02) replaces them.
-> - **§6 and §10** (formulas, constants, sources) remain the reference until `docs/METHODOLOGY.md` (T05) replaces them. Baseline rule: see ADR-013 in `ARCHITECTURE.md` §6.2.
+> - **§1–4** remain the reference for purpose until the one-page `BRIEF.md` (MVP-02) replaces them.
+> - **§6 and §10** (formulas, constants, sources) remain the formula reference for the MVP; `docs/METHODOLOGY.md` replaces them in v1.1. Baseline rule: see ADR-013 in `ARCHITECTURE.md` §6.2.
 > - **§8 Milestones**: use `ARCHITECTURE.md` §17 and `TICKETS.md`.
 
 ---

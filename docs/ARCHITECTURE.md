@@ -1,6 +1,7 @@
 # ARCHITECTURE.md — School Canteen Food Waste Platform (SDG 12.3.1(b))
 
-> **Status:** Draft v0.2 · aligned with `TICKETS.md` · 3 Dec 2026 (changelog in §19)
+> **Status:** Draft v0.3 · **MVP scope** (ADR-016) · aligned with `TICKETS.md` · 3 Dec 2026 (changelog in §19)
+> **Reading tip:** anything marked **(v1.1)** is designed but **not built in the MVP**. §1.1 lists exactly what is in.
 > **Reads with:** `BRIEF.md` (what and why) · `AGENTS.md` (house rules) · `docs/METHODOLOGY.md` (formulas, constants, fixtures) · `docs/DATA-MODEL.md` (tables, fields) · `docs/DECISIONS.md` (ADR log) · `docs/TICKETS.md` (build order)
 > **Rule:** If the code and this file disagree, fix one of them in the same PR. If a ticket and this file disagree, **fix this file first**, then the ticket.
 
@@ -12,13 +13,13 @@ Each topic has exactly one owner document. Other documents link to it instead of
 
 | Topic | Owner | Notes |
 |---|---|---|
-| What we build and why (purpose, scope, user stories, "done means") | `BRIEF.md` (one page) | Until T02 lands, BRIEF v3 §1–4 stand in |
+| What we build and why (purpose, scope, user stories, "done means") | `BRIEF.md` (one page) | Until MVP-02 lands, BRIEF v3 §1–4 stand in, read with §1.1 here |
 | How it is built: stack, layers, tables, access, environments, CI | **this file** | Supersedes BRIEF v3 §5 and §7 |
-| Formulas, constants, citations, golden fixtures | `docs/METHODOLOGY.md` | Until T05 lands, BRIEF v3 §6 and §10 stand in |
-| Table and export field dictionary | `docs/DATA-MODEL.md` | Must match §7 here; this file wins on conflict |
-| Decisions | `docs/DECISIONS.md` | Other docs say "see ADR-0xx" |
+| Formulas, constants, citations, golden fixtures | BRIEF v3 §6 and §10 (MVP) → `docs/METHODOLOGY.md` (v1.1) | Code citations in `constants.ts` are the working record |
+| Table and export field dictionary | §7 and §9.3 here (MVP) → `docs/DATA-MODEL.md` (v1.1) | — |
+| Decisions | §16 here (MVP) → `docs/DECISIONS.md` (written in MVP-02) | Other docs say "see ADR-0xx" |
 | Order and size of work | `docs/TICKETS.md` | Every ticket cites a section of its owner document: this file or an ADR for build work, BRIEF for capstone deliverables |
-| Weighing protocol content | `docs/SOP.md` | Rendered at `/sop` |
+| Weighing protocol content | Printed paper SOP (MVP) → `docs/SOP.md` + `/sop` (v1.1) | — |
 
 A requirement in this file with no ticket is a **gap**. A ticket with no reference here is **scope creep**: add it here or move it to the backlog (`phase-2` / `phase-4` label). The two-way table at the end of `TICKETS.md` is re-checked at the end of every milestone.
 
@@ -34,6 +35,26 @@ A small, mobile-first web app that lets a 10–15 school pilot cohort:
 4. **Export** a Food Waste Index Level 2–aligned CSV/JSON dataset.
 
 It covers framework **Phase 1 (Baseline Quantification)** and **Phase 3 (Value Recovery Logging)** only. Phase 2 (student LMS) and Phase 4 (policy) are out.
+
+### 1.1 MVP scope (ADR-016)
+
+The MVP tests one assumption: *schools will log daily weights if it takes under a minute, and the result helps them act.* It covers **Phase 1 only**, for a pilot of 1–3 schools over one term.
+
+| In the MVP | Waits for v1.1 |
+|---|---|
+| Sign-in (magic link, invite-only; users added by RUNBOOK script) | `/admin/users` invite page |
+| `/log`: log today or an earlier day, result card | Diversion / compost log (`/diversion`) — Phase 3 |
+| Home + school list + per-school dashboard (`/schools/:id`) | Cohort dashboard (`/dashboard`), charts |
+| CSV export (school and cohort) | JSON export, full FWI Level 2 field set |
+| Engine: all §6.2 functions except diversion economics in the UI | School profile editing (enrolment can be overridden per day on `/log`) |
+| Access checks + access tests | `/sop` page (printed SOP used instead) |
+| Preview DB per PR; manual smoke test | Test-only sign-in + Playwright (§8.4) |
+| One rehearsed restore; weekly backup done by hand | Ops scripts, structured logs, Lighthouse gate |
+|  | METHODOLOGY.md, DATA-MODEL.md, SOP.md split-out; capstone package (M4) |
+
+Diversion functions (`diversionRate`, `compostYield`, `netMargin`) are still **built and tested in the engine** in the MVP, because they cost little and keep the domain complete; only their UI and table waits.
+
+In the §1 list above, item 2 and the JSON part of item 4 are v1.1.
 
 **Architectural priorities, in order**
 1. **Numerical fidelity.** Every number traces to a tested formula, a cited constant and a stored snapshot.
@@ -92,9 +113,9 @@ Everything runs in **Singapore** (Vercel `sin1`, Neon `aws-ap-southeast-1`) so t
 | ORM / migrations | **Drizzle** + `drizzle-kit generate` | Schema as code; reviewed SQL migration files. **Never `push`** |
 | Auth | **Neon Auth** (invite-only, email magic link) | Lives next to the data; no extra vendor. See ADR-002 |
 | Styling | Tailwind CSS | Mobile-first, no runtime cost |
-| Charts | Recharts (lazy-loaded on dashboard only) | Keeps `/log` light |
+| Charts | Recharts (lazy-loaded on dashboard only) — **v1.1**; MVP dashboard shows numbers and a simple table | Keeps `/log` light |
 | Unit tests | Vitest | Domain + schemas + access rules |
-| E2E | Playwright (smoke: sign-in → log audit → result card) | Guards the one critical path. Signs in via §8.4 |
+| E2E | **MVP:** manual smoke test (PLAYBOOK §7). **v1.1:** Playwright, signing in via §8.4 | Guards the one critical path |
 | CI | GitHub Actions | Typecheck, lint, test, build: required to merge |
 | Hosting | Vercel (Preview per PR, Production from `main`) | Git-connected, zero ops |
 | Errors | Vercel logs first; Sentry optional at M3 | Start simple |
@@ -181,7 +202,7 @@ Enforced with ESLint `no-restricted-imports` per folder. CI fails on a violation
    └─ workflows/ci.yml
 ```
 
-`docs/SOP.md` is **written by the team** (T07) and **checked by someone who has run the Hulu Selangor weighing protocol** before `/sop` ships. The agent only renders it.
+In the MVP, `METHODOLOGY.md`, `DATA-MODEL.md`, `SOP.md`, `test-auth.ts`, `scripts/ops/` and `e2e/` do not exist yet (v1.1). The pilot uses a **printed SOP**, checked by someone who has run the Hulu Selangor weighing protocol. In v1.1 the team writes `docs/SOP.md` and the agent only renders it.
 
 ---
 
@@ -256,7 +277,7 @@ Both run in M1. **CI fails if any fixture drifts.** 100% line coverage is requir
 | `cohorts` | Pilot district grouping | `id, name, district, start_date` |
 | `schools` | Registry | `id, cohort_id, name, district, state, act672, level, enrolment, avg_daily_portions, recovery_setup, baseline_start, baseline_end` |
 | `waste_audits` | One row per school per operating day | `school_id, audit_date, pre_g, post_g, post_staple_g?, post_veg_g?, post_protein_g?, post_other_g?, input_g?, pathway, enrolment_snapshot, portions_snapshot, notes?, created_by, updated_by, timestamps` |
-| `diversion_logs` | Compost / BSFL periods | `school_id, period_start, period_end, method, diverted_g, output_g, sold_g, price_sen_per_kg, operating_cost_sen, created_by` |
+| `diversion_logs` *(v1.1)* | Compost / BSFL periods | `school_id, period_start, period_end, method, diverted_g, output_g, sold_g, price_sen_per_kg, operating_cost_sen, created_by` |
 | `memberships` | Role + school/cohort assignment for an auth user | `user_id, role, cohort_id, school_id?` |
 | `audit_events` | Append-only change log | `actor_id, entity, entity_id, action, before, after, at` |
 
@@ -292,8 +313,8 @@ Each audit stores the **enrolment and portions in force that day**. Editing a sc
 ### 7.5 Backups
 
 Neon point-in-time restore is the first line. On top of that:
-- **One rehearsed restore before the pilot starts** (T60).
-- **Weekly `pg_dump`** during the pilot to storage only the team can reach. This is a **pilot routine** (T61) with a named owner and a calendar slot, recorded in `RUNBOOK.md`. A human runs it with production credentials; `scripts/ops/` holds the helper.
+- **One rehearsed restore before the pilot starts** (MVP-16).
+- **Weekly `pg_dump`** during the pilot to storage only the team can reach. This is a **pilot routine** with a named owner and a calendar slot, recorded in `RUNBOOK.md` (MVP-16). A human runs it by hand with production credentials. A helper script in `scripts/ops/` is v1.1.
 
 ---
 
@@ -331,9 +352,9 @@ Invites (`/admin/users`) only exist from M3, but tests and previews need users f
 | Environment | How users exist |
 |---|---|
 | Local / dev / preview | `npm run db:seed-users` creates **one `lead`, one `coordinator`, one `field`** user (fixed test emails) with memberships in the demo cohort. Runs automatically with the preview seed. **Refuses to run when `VERCEL_ENV=production`.** |
-| Production | The **first lead** is created by a maintainer following a `RUNBOOK.md` step (create Neon Auth user + insert one `memberships` row, with an `audit_events` row). Every later account comes through `/admin/users`. |
+| Production | A maintainer adds users with a `RUNBOOK.md` step (create Neon Auth user + insert one `memberships` row, with an `audit_events` row). In the MVP **every** account is added this way; from v1.1, only the first lead is, and the rest come through `/admin/users`. |
 
-### 8.4 Test-only sign-in (preview and dev only)
+### 8.4 Test-only sign-in (preview and dev only) — v1.1
 
 Magic links cannot be clicked by Playwright. `src/server/test-auth.ts` exposes a sign-in endpoint that issues a session for a **seeded test user only** (§8.3), and only when **all** of these hold (ADR-014):
 - `VERCEL_ENV` is not `production`, **and**
@@ -345,17 +366,18 @@ The module **throws at import time in production**, and a unit test proves it. `
 
 ## 9. Routes and core flows
 
-| Route | Who | Purpose |
-|---|---|---|
-| `/` | all | Role-aware home: "Log today" button, latest result (once logging exists) |
-| `/log` | field, coordinator | Daily audit form → result card |
-| `/log/:date` | field, coordinator | Edit an existing day |
-| `/diversion` | field, coordinator | Compost/BSFL period log + net margin |
-| `/schools`, `/schools/:id` | coordinator (own), lead | Registry + per-school dashboard |
-| `/dashboard` | lead | Cohort view: KPIs, FWI index, school comparison |
-| `/export` | coordinator (own), lead | CSV/JSON download |
-| `/sop` | all | Weighing protocol, stream separation, Act 672 categories |
-| `/admin/users` | lead | Invite and assign |
+| Route | Who | Purpose | Release |
+|---|---|---|---|
+| `/` | all | Role-aware home: "Log today" button, latest result | MVP |
+| `/log` | field, coordinator | Daily audit form → result card; date picker for earlier days | MVP |
+| `/log/:date` | field, coordinator | Edit an existing day (overwrite confirm) | MVP |
+| `/schools`, `/schools/:id` | coordinator (own), lead | School list + per-school dashboard (view only) | MVP |
+| `/export` | coordinator (own), lead | CSV download | MVP (JSON v1.1) |
+| `/diversion` | field, coordinator | Compost/BSFL period log + net margin | v1.1 |
+| `/schools/:id/edit` | coordinator (own) | Edit school profile | v1.1 |
+| `/dashboard` | lead | Cohort view: KPIs, FWI index, school comparison | v1.1 |
+| `/sop` | all | Weighing protocol, stream separation, Act 672 categories | v1.1 |
+| `/admin/users` | lead | Invite and assign | v1.1 |
 
 ### 9.1 Log an audit (the critical path)
 
@@ -383,7 +405,7 @@ Server loads scoped audits for the period → `domain.aggregate` → `domain.res
 
 ### 9.3 Export
 
-`buildExport(session, scope, period)` → scoped query → `domain.aggregate` per school → validated against `ExportRow` Zod schema → CSV (UTF-8 with BOM for Excel) or JSON. Columns follow BRIEF v3 §7.3 plus `baseline_source`, `constants_version` and `generated_at`. The same schema drives a Vitest snapshot test.
+`buildExport(session, scope, period)` → scoped query → `domain.aggregate` per school → validated against `ExportRow` Zod schema → CSV (UTF-8 with BOM for Excel). JSON is v1.1. In the MVP, diversion columns (`diverted_kg`, `diversion_rate`, `ch4_m3_avoided`) are left empty. Columns follow BRIEF v3 §7.3 plus `baseline_source`, `constants_version` and `generated_at`. The same schema drives a Vitest snapshot test.
 
 Cohort per-capita is computed as **Σ grams ÷ Σ enrolment-days**, not an average of school averages (documented in `METHODOLOGY.md`).
 
@@ -418,7 +440,7 @@ DATABASE_URL            # pooled, server only
 DATABASE_URL_UNPOOLED   # migrations only
 NEON_AUTH_*             # auth project keys, server only
 APP_BASE_URL
-E2E_AUTH_SECRET         # Local + Preview ONLY. Never set in Production (§8.4)
+E2E_AUTH_SECRET         # v1.1. Local + Preview ONLY. Never set in Production (§8.4)
 ```
 
 Rules (from AGENTS.md / the five gates):
@@ -436,7 +458,7 @@ feature branch ──PR──▶ GitHub Actions ──▶ Vercel Preview (+ Neon
                           │ eslint (incl. layer rules)   │ different-model review
                           │ vitest (domain 100% lines)   ▼
                           │ build                     merge ──▶ Production
-                          │ playwright smoke (on preview URL, §8.4 sign-in)
+                          │ (v1.1) playwright smoke on preview URL
 ```
 
 - Trunk-based: short branches, squash-merge to `main`.
@@ -450,14 +472,14 @@ feature branch ──PR──▶ GitHub Actions ──▶ Vercel Preview (+ Neon
 
 - Typed `AppError` (`Unauthorized`, `Forbidden`, `NotFound`, `Validation`, `Conflict`) → correct HTTP status + a polite message. Detail goes to server logs only.
 - No empty `catch` blocks. A failed save shows "Not saved. Your numbers are still here. Try again." and keeps the form state.
-- Structured `console` logs (JSON: route, userId hash, schoolId, outcome, ms) → Vercel logs. Sentry added at M3 if needed.
-- **Weekly silent-failure check** during the pilot: `scripts/ops/audit-coverage` counts audits per school in the DB vs. operating days expected and lists the gaps. It is a **pilot routine** (T61) with a named owner, run alongside the weekly backup.
+- **MVP:** Vercel's default logs plus the `AppError` detail. **v1.1:** structured JSON logs (route, userId hash, schoolId, outcome, ms); Sentry only if needed.
+- **Weekly silent-failure check** during the pilot: count audits per school in the DB vs. operating days expected. In the MVP this is a **SQL query in `RUNBOOK.md`** run by hand by the routine owner alongside the weekly backup (MVP-16). The `scripts/ops/audit-coverage` script is v1.1.
 
 ---
 
 ## 14. Performance, accessibility and language
 
-- **Budget for `/log`:** < 100 KB JS gzipped, interactive in < 3 s on a mid-range Android on 4G; Lighthouse mobile performance ≥ 85 (M3 gate).
+- **Budget for `/log`:** < 100 KB JS gzipped, interactive in < 3 s on a mid-range Android on 4G. In the MVP this is **checked once by hand** before release (MVP-16); the Lighthouse ≥ 85 CI gate is v1.1.
 - Charts are lazy-loaded and only on dashboard routes.
 - Layout tested at **360 px** width; tap targets ≥ 44 px; large numeric inputs.
 - Accessible chart palette; numbers are always also shown as text.
@@ -497,24 +519,23 @@ Recorded in full in `docs/DECISIONS.md`.
 | ADR-011 | Region: Singapore for both Vercel and Neon | Proposed |
 | ADR-012 | No offline mode in MVP; paper fallback | Proposed |
 | ADR-013 | Baseline: school's own after ≥ 10 baseline days, else reference 12.2 g; plate-waste KPI needs own baseline | **Accepted 3 Dec 2026** (plate-waste `null` rule: confirm) |
-| ADR-014 | Test-only sign-in on dev/preview, impossible in production | **Accepted 3 Dec 2026** |
+| ADR-014 | Test-only sign-in on dev/preview, impossible in production | Accepted 3 Dec 2026 · **deferred to v1.1** (ADR-016) |
 | ADR-015 | Validation fixtures live in `src/schemas`; Zod schemas move to M1 | **Accepted 3 Dec 2026** |
+| ADR-016 | MVP = Phase 1 only (log, result, school dashboard, CSV export) for 1–3 schools; everything in §1.1's right-hand column waits for v1.1 | **Accepted 3 Dec 2026** |
 
-ADR-001 and ADR-002 must be **Accepted before T10**. ADR-003 to ADR-009 must be **Accepted before T22 freezes the fixtures**.
+ADR-001 and ADR-002 must be **Accepted before MVP-03** (repo setup). ADR-003 to ADR-009 and ADR-013 must be **Accepted before MVP-07 freezes the fixtures**.
 
 ---
 
 ## 17. Milestone mapping
 
-| Milestone | Architecture delivered |
-|---|---|
-| **M0 Decisions locked** | ADR-001…015 accepted; `AGENTS.md`, one-page `BRIEF.md`, `METHODOLOGY.md`, `DATA-MODEL.md` split out; `SOP.md` drafted and checked |
-| **M1 Repo, engine, skeleton** | Repo + CI with layer lint rules + PR template; `src/domain` complete (incl. `baseline.ts`) with formula fixtures green; **`src/schemas` with validation fixtures green**; Neon dev branch; hello page live on Vercel production |
-| **M2 Core flows on Preview** | `schema.ts` + first migration; seed of 10 demo schools; auth + memberships; **seeded test user per role (§8.3)**; `/log`, `/diversion`, `/schools/:id`; access-rule test suite |
-| **M3 Pilot-ready** | `/dashboard` with KPI + FWI index; `/export` validated against §9.3; `/sop`; `/admin/users`; **test-only sign-in (§8.4)**; Playwright smoke in CI; Lighthouse ≥ 85; backup + rehearsed restore; **pilot routines (weekly backup + coverage check) owned and scheduled**; first lead created in production; RUNBOOK complete |
-| **M4 Capstone package** | Architecture and methodology diagrams exported for the paper; data dictionary final. (Demo walkthrough and paper corrections are capstone deliverables owned by BRIEF, not architecture.) |
-
----
+| Milestone | Tickets | Architecture delivered |
+|---|---|---|
+| **M0 Set-up** | MVP-01, 02 | Accounts and gates; one-page BRIEF; `AGENTS.md`; ADR-001…016 recorded, gating ADRs accepted |
+| **M1 Engine and skeleton** | MVP-03 – 07 | Repo + CI + layer rules + PR template; production hello page; Neon dev branch; `src/domain` complete with formula fixtures green; `src/schemas` with validation fixtures green |
+| **M2 Core flow** | MVP-08 – 14 | All tables + first migration; 10 demo schools; preview DB per PR; sign-in + memberships + seeded test users; access checks + tests; `/`, `/log` (incl. earlier days), result card, `/schools/:id` dashboard |
+| **M3 Pilot-ready** | MVP-15, 16 | CSV export; RUNBOOK; rehearsed restore; weekly routines owned; production release; pilot users added |
+| **v1.1** | backlog | Everything in §1.1's right-hand column |
 
 ## 18. Explicitly not in this architecture (and when to revisit)
 
@@ -533,6 +554,14 @@ ADR-001 and ADR-002 must be **Accepted before T10**. ADR-003 to ADR-009 must be 
 
 ## 19. Changelog
 
+**v0.3 — 3 Dec 2026 (MVP cut, ADR-016)**
+- §1.1 new: MVP scope table; Phase 1 only; diversion, cohort dashboard, charts, JSON export, admin UI, `/sop`, school profile editing, Playwright, ops scripts and doc split-outs move to v1.1.
+- §0: METHODOLOGY, DATA-MODEL and SOP marked v1.1; their MVP stand-ins named.
+- §3, §5, §8.3, §8.4, §9, §9.3, §11–14: each v1.1 item marked; MVP fallbacks stated (manual smoke test, RUNBOOK user script, hand-run weekly checks, one-off speed check).
+- §16: ADR-014 deferred; ADR-016 added; gates re-pointed to MVP ticket IDs.
+- §17: milestones mapped to the 16 MVP tickets.
+
+
 **v0.2 — 3 Dec 2026 (alignment with TICKETS.md)**
 - §0 new: document ownership table and gap / scope-creep rule.
 - §5: added `baseline.ts`, `src/schemas/fixtures.test.ts`, `test-auth.ts`, `scripts/ops/`, `docs/TICKETS.md`, PR template; named the owner and checker of `SOP.md`.
@@ -540,11 +569,11 @@ ADR-001 and ADR-002 must be **Accepted before T10**. ADR-003 to ADR-009 must be 
 - §6.4: validation fixtures moved from `src/domain` to `src/schemas` (fixes the contradiction with §4's "domain never imports Zod"); both fixture sets run in M1 (ADR-015).
 - §7.1: every write to the four mutable tables writes `audit_events` in the same transaction.
 - §7.4, §11: previews and dev are seeded with test users; `E2E_AUTH_SECRET` added (Local + Preview only).
-- §7.5, §13: weekly backup and weekly coverage check made pilot routines with an owner (T61).
+- §7.5, §13: weekly backup and weekly coverage check made pilot routines with an owner.
 - §8.1: self sign-up switched off. §8.3 new: account bootstrap. §8.4 new: test-only sign-in (ADR-014).
 - §9, §9.2, §9.3: home "latest result" arrives with logging; dashboards label the baseline in use; export adds `baseline_source`.
 - §12: PR template contents; branch protection; reviewer checks architecture refs.
-- §16: ADR-013, 014, 015 added; gating rules for T10 and T21.
+- §16: ADR-013, 014, 015 added; gating rules added.
 - §17: M1 gains schemas + PR template; M2 gains seeded test users; M3 gains test-only sign-in, pilot routines, first production lead.
 - §18: automated backups listed as not built.
 
