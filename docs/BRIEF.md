@@ -5,7 +5,7 @@
 
 > ⚠️ **Superseded in part (3 Dec 2026).** Use this file as follows:
 > - **MVP scope (ADR-016):** the MVP is **Phase 1 only**: logging, result card, school dashboard and CSV export, for 1–3 schools over one term. Diversion (Phase 3), cohort dashboard, JSON export and the rest wait for v1.1. See `ARCHITECTURE.md` §1.1. Where §3–4 below say otherwise, §1.1 wins.
-> - **§5 Architecture & Stack** and **§7 Data Model** are **superseded by `ARCHITECTURE.md` v0.2**. Where they differ (Next.js vs TanStack Start, Auth.js/Supabase vs Neon Auth, kg columns vs integer grams + snapshots, `users` vs `memberships`), `ARCHITECTURE.md` wins.
+> - **§5 Architecture & Stack** and **§7 Data Model** are **superseded by `ARCHITECTURE.md` v0.3**. Where they differ (Next.js vs TanStack Start, Auth.js/Supabase vs Neon Auth, kg columns vs integer grams + snapshots, `users` vs `memberships`), `ARCHITECTURE.md` wins.
 > - **§6.3 "Validation" fixture** now lives in `src/schemas/fixtures.test.ts`, not in the domain module (ADR-015).
 > - **§1–4** remain the reference for purpose until the one-page `BRIEF.md` (MVP-02) replaces them.
 > - **§6 and §10** (formulas, constants, sources) remain the formula reference for the MVP; `docs/METHODOLOGY.md` replaces them in v1.1. Baseline rule: see ADR-013 in `ARCHITECTURE.md` §6.2.
@@ -74,7 +74,7 @@
 
 ## 5. Architecture & Stack
 
-> **Superseded by `ARCHITECTURE.md` v0.2 (§3–§5).** Kept for history only.
+> **Superseded by `ARCHITECTURE.md` v0.3 (§3–§5).** Kept for history only.
 
 | Layer | Choice |
 |---|---|
@@ -172,7 +172,7 @@ export const ACT_672_STATES = [
 
 ## 7. Data Model
 
-> **Superseded by `ARCHITECTURE.md` v0.2 (§7) and, once written, `docs/DATA-MODEL.md`.** Storage is integer grams / sen with daily snapshots; users are linked via `memberships`. §7.3 export columns remain the reference until DATA-MODEL.md exists (plus `baseline_source`, `constants_version`, `generated_at`).
+> **Superseded by `ARCHITECTURE.md` v0.3 (§7) and, in v1.1, `docs/DATA-MODEL.md`.** Storage is integer grams / sen with daily snapshots; users are linked via `memberships`. §7.3 export columns remain the reference until DATA-MODEL.md exists (plus `baseline_source`, `constants_version`, `generated_at`).
 
 ### 7.1 Tables
 - **`schools`**: `id, name, district, state, act672 (bool, derived), level ('primary'|'secondary'), enrolment, avg_daily_portions, recovery_setup, baseline_start, baseline_end, cohort_id, created_at`
@@ -194,7 +194,7 @@ export const ACT_672_STATES = [
 
 ## 8. Milestones & Acceptance Criteria
 
-> **Superseded by `ARCHITECTURE.md` v0.2 §17 and `TICKETS.md`.** Kept for history.
+> **Superseded by `ARCHITECTURE.md` v0.3 §17 and `TICKETS.md` (16 MVP tickets).** Kept for history.
 
 | # | Milestone | Done when… |
 |---|---|---|

@@ -1,7 +1,7 @@
 # PLAYBOOK.md — How we build the Canteen Food Waste Platform ("Build With Me" method)
 
 > **Source:** *Build With Me* (uploaded 3 Dec 2026). This file maps the book's practices onto our project.
-> **Companion files:** `claude/ARCHITECTURE.md` (v0.2: how it is built; owner of stack, data, access), `claude/TICKETS.md` (build order), `claude/BRIEF.md` (v3: scope and formulas until split), `BRIEF-v2.md` (superseded).
+> **Companion files:** `claude/ARCHITECTURE.md` (v0.3, MVP scope: how it is built; owner of stack, data, access), `claude/TICKETS.md` (build order), `claude/BRIEF.md` (v3: scope and formulas until split), `BRIEF-v2.md` (superseded).
 > **Status:** Adopted as our working method · 3 Dec 2026 · updated 3 Dec 2026 (smoke test aligned with invite-only accounts)
 
 ---
@@ -12,7 +12,7 @@
 |---|---|---|
 | **0.0 Before class** | Password manager, 2FA, agent installed, starter repo chosen, setup check | ☐ To do (MVP-01) |
 | **1 Build the Brief** | One-page `BRIEF.md` + `AGENTS.md`/`CLAUDE.md` house rules | ◐ BRIEF v3 exists but is a long spec; must be cut to one page (MVP-02) |
-| **2 System design** | Stack, client/server split, Git repo, Vercel region | ◐ ARCHITECTURE v0.2 written; confirm ADR-001/002 (MVP-02) |
+| **2 System design** | Stack, client/server split, Git repo, Vercel region | ◐ ARCHITECTURE v0.3 written; confirm ADR-001/002 (MVP-02) |
 | **3 Database design** | Schema as code (Drizzle), constraints, roles grid, backups | ◐ In ARCHITECTURE §7–8 (DATA-MODEL.md split-out is v1.1) |
 | **4a Build** | Architecture page, definition of done, tickets, ticket loop | ◐ ARCHITECTURE v0.3 + TICKETS.md (16 MVP tickets) aligned; build starts at MVP-03 |
 | **4b Ship** | Commits, migrations on a Neon branch, preview → prod, smoke test, logs | ☐ |
@@ -80,7 +80,7 @@ Never break: <rules that must always hold>
 
 | Layer | Book's stack | Our BRIEF v3 | Note |
 |---|---|---|---|
-| Framework | **TanStack Start** | Next.js | Book lists Next.js as "also fine"; TanStack keeps us aligned with every chapter and the starter repos. ARCHITECTURE v0.2 proposes TanStack (ADR-001) |
+| Framework | **TanStack Start** | Next.js | Book lists Next.js as "also fine"; TanStack keeps us aligned with every chapter and the starter repos. ARCHITECTURE v0.3 proposes TanStack (ADR-001) |
 | Database | **PostgreSQL on Neon** | Neon *or* Supabase | Book deliberately avoids all-in-one platforms: browser never touches the DB |
 | Auth | **Neon Auth** | Auth.js / Supabase Auth | Follows from the DB choice (ADR-002) |
 | ORM | **Drizzle** | Drizzle | ✅ match |

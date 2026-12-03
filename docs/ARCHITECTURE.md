@@ -347,7 +347,7 @@ return services.logAudit(session, input);             // only now touch the DB
 
 ### 8.3 Account bootstrap
 
-Invites (`/admin/users`) only exist from M3, but tests and previews need users from M2.
+The invite page (`/admin/users`) is v1.1, but tests and previews need users from M2, and the MVP pilot needs real users.
 
 | Environment | How users exist |
 |---|---|
