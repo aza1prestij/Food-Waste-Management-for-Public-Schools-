@@ -1,8 +1,8 @@
 # PLAYBOOK.md — How we build the Canteen Food Waste Platform ("Build With Me" method)
 
 > **Source:** *Build With Me* (uploaded 3 Dec 2026). This file maps the book's practices onto our project.
-> **Companion files:** `claude/BRIEF.md` (v3: full spec), `BRIEF-v2.md` (superseded).
-> **Status:** Adopted as our working method · 3 Dec 2026
+> **Companion files:** `claude/ARCHITECTURE.md` (v0.2: how it is built; owner of stack, data, access), `claude/TICKETS.md` (build order), `claude/BRIEF.md` (v3: scope and formulas until split), `BRIEF-v2.md` (superseded).
+> **Status:** Adopted as our working method · 3 Dec 2026 · updated 3 Dec 2026 (smoke test aligned with invite-only accounts)
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Book step | What it produces | Our status |
 |---|---|---|
-| **0.0 Before class** | Password manager, 2FA, agent installed, starter repo chosen, setup check | ☐ To do |
-| **1 Build the Brief** | One-page `BRIEF.md` + `AGENTS.md`/`CLAUDE.md` house rules | ◐ BRIEF v3 exists but is a long spec; must be cut to one page (see §3) |
-| **2 System design** | Stack, client/server split, Git repo, Vercel region | ◐ Stack drafted (Next.js); decide vs book stack (see §4) |
-| **3 Database design** | Schema as code (Drizzle), constraints, roles grid, backups | ◐ Tables drafted in BRIEF v3 §7; no roles grid, no constraints list |
-| **4a Build** | Architecture page, definition of done, tickets, ticket loop | ☐ |
+| **0.0 Before class** | Password manager, 2FA, agent installed, starter repo chosen, setup check | ☐ To do (MVP-01) |
+| **1 Build the Brief** | One-page `BRIEF.md` + `AGENTS.md`/`CLAUDE.md` house rules | ◐ BRIEF v3 exists but is a long spec; must be cut to one page (MVP-02) |
+| **2 System design** | Stack, client/server split, Git repo, Vercel region | ◐ ARCHITECTURE v0.2 written; confirm ADR-001/002 (MVP-02) |
+| **3 Database design** | Schema as code (Drizzle), constraints, roles grid, backups | ◐ In ARCHITECTURE §7–8 (DATA-MODEL.md split-out is v1.1) |
+| **4a Build** | Architecture page, definition of done, tickets, ticket loop | ◐ ARCHITECTURE v0.3 + TICKETS.md (16 MVP tickets) aligned; build starts at MVP-03 |
 | **4b Ship** | Commits, migrations on a Neon branch, preview → prod, smoke test, logs | ☐ |
 | **5 Go live** | Pilot one-pager with one real school, pain-point grid | ☐ |
 
@@ -80,9 +80,9 @@ Never break: <rules that must always hold>
 
 | Layer | Book's stack | Our BRIEF v3 | Note |
 |---|---|---|---|
-| Framework | **TanStack Start** | Next.js | Book lists Next.js as "also fine"; TanStack keeps us aligned with every chapter and the starter repos |
+| Framework | **TanStack Start** | Next.js | Book lists Next.js as "also fine"; TanStack keeps us aligned with every chapter and the starter repos. ARCHITECTURE v0.2 proposes TanStack (ADR-001) |
 | Database | **PostgreSQL on Neon** | Neon *or* Supabase | Book deliberately avoids all-in-one platforms: browser never touches the DB |
-| Auth | **Neon Auth** | Auth.js / Supabase Auth | Follows from the DB choice |
+| Auth | **Neon Auth** | Auth.js / Supabase Auth | Follows from the DB choice (ADR-002) |
 | ORM | **Drizzle** | Drizzle | ✅ match |
 | Validation | **Zod** | Zod | ✅ match |
 | Hosting | **Vercel** | Vercel | ✅ match. Put server + DB in the **same region** (Singapore) |
@@ -113,7 +113,7 @@ Never break: <rules that must always hold>
 | `users` | own profile | — | invite/assign in cohort |
 
 - **Schema as code.** `schema.ts` → `npm run db:generate` → reviewed SQL migration file. **Never `drizzle-kit push`.**
-- **Backups.** Neon branch = save point, not backup. Take a `pg_dump` export to a place only we can reach, and **practise one restore before the pilot**.
+- **Backups.** Neon branch = save point, not backup. Take a `pg_dump` export to a place only we can reach, and **practise one restore before the pilot**. During the pilot, a weekly `pg_dump` is a named routine, run by hand (ARCHITECTURE §7.5).
 - **Personal data (PDPA 2010).** No student-level data, only aggregate counts and staff emails.
 
 ---
@@ -125,11 +125,13 @@ Never break: <rules that must always hold>
 # House rules: canteen food waste platform
 - Discuss the approach and wait for my OK before writing code.
 - Read BRIEF.md first. Anything listed as Out stays out.
+- Read the ticket and the ARCHITECTURE.md sections it cites before writing code.
 - Weights are integer grams, money is integer sen. Never floating point in storage.
 - Every formula and constant lives in src/domain, has a test and a citation comment.
 - All database access is on the server, with an ownership check by role and school.
 - Never put a secret in code or in a client-side variable.
 - Never run migrations or deletes on production. Propose; I approve.
+- If the ticket and ARCHITECTURE.md disagree, stop and say so.
 - Explain each change in plain English before committing.
 ```
 
@@ -140,9 +142,9 @@ Never break: <rules that must always hold>
 4. *Agree:* "Go with option B. Write the plan as a numbered list. Wait for my OK."
 5. *Build:* "OK. Build step 1 only. Then stop and show me."
 
-**Tickets** (under an hour each): outcome · acceptance criteria · out of scope · data touched · risk. Order them so the app works after every one. Have a second model review each ticket *before* building.
+**Tickets** (the book says under an hour each; our MVP tickets merge small steps and may take 1–2 hours, ADR-016): outcome · acceptance criteria · out of scope · data touched · risk · **architecture refs**. Order them so the app works after every one. Have a second model review each ticket *before* building. Full list: `TICKETS.md`.
 
-**Ticket loop:** brief → ticket → ticket review → build on a branch → code review by a **different model** (raw diff + ticket) → fix → review again → merge.
+**Ticket loop:** brief → ticket → ticket review → build on a branch → code review by a **different model** (raw diff + ticket + cited architecture sections) → fix → review again → merge.
 
 **Definition of done (every ticket)**
 - [ ] Does what the ticket says; seen working in the browser on a phone
@@ -153,6 +155,7 @@ Never break: <rules that must always hold>
 - [ ] Different-model review done; every finding fixed or answered
 - [ ] Committed: one idea per commit, clear message
 - [ ] *(ours)* Any new formula/constant has a golden-fixture test + citation
+- [ ] *(ours)* If the change alters architecture, ARCHITECTURE.md updated in the same PR
 
 ---
 
@@ -163,13 +166,13 @@ Never break: <rules that must always hold>
 - **Deploys:** branch → private preview (on a Neon branch DB) → smoke test → review → merge → production.
 - **Smoke test (every preview, ~10 min)**
   1. URL loads over https on phone + laptop
-  2. Sign-in works (new test account: sign up, out, in)
-  3. Private is private: coordinator A cannot open school B's audits by changing the URL
+  2. Sign-in works for an **invited** account (accounts are invite-only, ADR-010): on preview use a seeded test user (ARCHITECTURE §8.3); on production add a fresh test email with the RUNBOOK user script (`/admin/users` is v1.1), accept the magic link, sign out, sign in again. Confirm there is **no** self sign-up form.
+  3. Private is private: coordinator A cannot open school B's audits by changing the URL (expect 404)
   4. The one critical path: log an audit → result card shows correct g/student, RM, CH₄
   5. Made-up URL → friendly 404; deliberate error → polite message, no code on screen
   6. That deliberate error appears in Vercel logs
 - **UAT:** watch one real coordinator or canteen operator log a real day's weights at the scale. Note where they stall.
-- **Silent failures:** check that every audit save is actually in the DB; no empty `catch` blocks.
+- **Silent failures:** check that every audit save is actually in the DB; no empty `catch` blocks. During the pilot, run the weekly coverage query from RUNBOOK (ARCHITECTURE §13).
 
 ---
 
