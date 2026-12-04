@@ -1,0 +1,30 @@
+# DECISIONS.md: architecture decision log
+
+Status as of 4 Dec 2026, when the first real build was made. "Accepted" means the code implements it; any of these can be reopened.
+
+| ID | Decision | Status | Where in code |
+|---|---|---|---|
+| ADR-001 | Framework: **Next.js 16 (App Router)** rather than TanStack Start | Accepted (team asked the builder to choose). Most mature on Vercel; matches BRIEF v3. Domain, schemas and db stay framework-free, so a swap only touches `src/app` | `src/app` |
+| ADR-002 | DB + auth: **Neon Postgres + Neon Auth (Managed Better Auth)**, magic link | Accepted | `src/server/auth.ts`, `src/server/neon-auth.ts` |
+| ADR-003 | Storage units: integer grams + integer sen | Accepted | `src/domain/units.ts`, `src/db/schema.ts` |
+| ADR-004 | Derived metrics computed on read, never stored | Accepted | `src/domain/audit.ts` `summarise()` |
+| ADR-005 | Methane annualisation: **190 school days** by default; a test reproduces the paper's 3.94 t with 365 days | Accepted (BRIEF §6.1 #1) | `src/domain/methane.ts`, `fixtures.test.ts` |
+| ADR-006 | `GWP_CH4 = 25` (AR4), shown in the UI as an assumption | Accepted (§6.1 #2) | `src/domain/constants.ts` |
+| ADR-007 | Drop the unexplained "0.53 m³ CH₄/day avoided" figure; avoided CH₄ is computed from kg actually diverted | Accepted (§6.1 #3) | `methaneAvoidedM3()` |
+| ADR-008 | Per-school RM formula = cohort RM/day ÷ 10 × 190 (= RM3,719.82); the paper's formula needs the ÷ 10 | Accepted (§6.1 #4) | `perSchoolAnnualSen()` |
+| ADR-009 | Only landfill-pathway kg counts toward CH₄ potential | Accepted (§6.1 #5) | `summarise()` |
+| ADR-010 | Invite-only accounts. A lead adds an email + role + school; anyone can request a magic link, but only invited emails get access | Accepted | `memberships` table, `checkInvited` |
+| ADR-011 | Region: Singapore for both Vercel (`sin1`) and Neon (`aws-ap-southeast-1`) | Accepted | `vercel.json` |
+| ADR-012 | Compost **and BSFL** both count as "diverted" (diversion rate, avoided CH₄); "other" does not | Accepted (new) | `isDiverted()` |
+| ADR-013 | Cohort per-capita = Σ grams ÷ Σ enrolment-days (not an average of school averages) | Accepted | `summarise()` |
+| ADR-014 | "Expected school days" = weekdays for the school's state (Fri–Sat weekend in Kedah, Kelantan, Terengganu). Public and school holidays are not modelled yet, so completeness is a lower bound | Accepted (new) | `src/domain/calendar.ts` |
+| ADR-015 | "This term" = from the cohort start date to today until real term dates are added | Accepted (new) | `resolvePeriod()` |
+| ADR-016 | No chart library: weekly trend is plain SVG to keep pages light | Accepted (new) | `src/components/trend-chart.tsx` |
+
+## Still open
+
+1. Act 672 state list and segregation categories: verify with SWCorp before release.
+2. Target serving sizes for primary and secondary pupils (SOP page placeholder).
+3. Bahasa Melayu UI: strings are not yet behind a `t()` helper.
+4. Term and holiday calendar for the pilot district.
+5. Production email provider for Neon Auth (the shared sender is for development only).
