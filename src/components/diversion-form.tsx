@@ -76,6 +76,13 @@ export function DiversionForm({ d }: { d: DiversionDefaults }) {
       {state && !state.ok && (
         <div className="alert-bad" role="alert">
           {state.message}
+          {fe && (
+            <ul className="mt-1 list-disc pl-5">
+              {Object.values(fe).map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       <div className="grid grid-cols-2 gap-3">
