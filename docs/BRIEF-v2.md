@@ -1,6 +1,6 @@
 # MVP Brief: Malaysian School Canteen Food Waste & SDG 12.3.1(b) Baseline Platform
 
-> Superseded by `docs/BRIEF.md` (v3). Kept for history.
+> Superseded by `docs/BRIEF-v3.md` (full spec) and the one-page `docs/BRIEF.md`. Kept for history.
 
 ## 1. Core Problem & MVP Goal
 - **Problem:** Food waste makes up **44.5%** of Malaysia's municipal solid waste (MSW) at **1.38 kg/person/day** (`~80%` landfilled), yet school-level food waste remains unquantified and unmanaged. Direct weighing across 10 public school canteens in Hulu Selangor measured **101.3 kg/day** (**12.2 g/student/day**, **6.4 g/portion/day**, and **17.4%** of total food input lost—nearly half of it pre-consumer kitchen waste at **48.4 kg/day**). Across a 190-day school year, each school loses roughly **RM3,720/year** (**RM195.78/day** across 10 canteens at **RM1.93/kg**, or **RM4.50/student/year**) and generates ~**3.9 t CO2e/year** in theoretical landfill methane potential (`0.60 m3 CH4/day` at `328.39 ml CH4/g VS` and `Lo = 59.38 m3/Mg`). While **81%** of primary pupils, **72%** of secondary pupils, and **91%** of teachers recognize the importance of reducing waste, schools lack a standardized measurement protocol aligned with **SDG Target 12.3** and **UNEP Indicator 12.3.1(b) (Food Waste Index)**—especially outside the six states and two federal territories enforcing **Act 672**.

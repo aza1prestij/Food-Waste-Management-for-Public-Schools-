@@ -13,7 +13,7 @@ Each topic has exactly one owner document. Other documents link to it instead of
 
 | Topic | Owner | Notes |
 |---|---|---|
-| What we build and why (purpose, scope, user stories, "done means") | `BRIEF.md` (one page) | Until MVP-02 lands, BRIEF v3 §1–4 stand in, read with §1.1 here |
+| What we build and why (purpose, scope, user stories, "done means") | `docs/BRIEF.md` (one page) | Full v3 spec kept as `docs/BRIEF-v3.md` |
 | How it is built: stack, layers, tables, access, environments, CI | **this file** | Supersedes BRIEF v3 §5 and §7 |
 | Formulas, constants, citations, golden fixtures | `docs/BRIEF-v3.md` §6 and §10 (MVP) → `docs/METHODOLOGY.md` (v1.1) | Code citations in `constants.ts` are the working record |
 | Table and export field dictionary | §7 and §9.3 here (MVP) → `docs/DATA-MODEL.md` (v1.1) | — |
@@ -261,7 +261,7 @@ Division by zero (enrolment 0, no input weight) returns `null`, never `Infinity`
 
 - All constants live in `constants.ts` with a citation comment (author, year, table/page).
 - `CONSTANTS_VERSION` (e.g. `"2026.12-1"`) is bumped whenever a constant changes. It is written into every export and shown in the dashboard footer.
-- Pending decisions (ADR-005 to ADR-009: 190 vs 365 days, GWP 25, dropping the unexplained 0.53 m³ figure, per-school RM formula, landfill-only CH₄) are resolved in `docs/DECISIONS.md` **before** the golden fixtures are frozen (M0).
+- ADR-005 to ADR-009 (190 vs 365 days, GWP 25, dropping the unexplained 0.53 m³ figure, per-school RM formula, landfill-only CH₄) were **accepted on 3 Dec 2026** in `docs/DECISIONS.md`, so the golden fixtures can be frozen in MVP-07.
 
 ### 6.4 Golden fixtures
 
@@ -514,18 +514,18 @@ Recorded in full in `docs/DECISIONS.md`.
 
 | ID | Decision | Status |
 |---|---|---|
-| ADR-001 | Framework: TanStack Start (book stack) vs Next.js (BRIEF v3) | **Proposed: TanStack Start**, confirm at kickoff |
-| ADR-002 | DB + auth: Neon + Neon Auth vs Supabase | **Proposed: Neon + Neon Auth** |
+| ADR-001 | Framework: TanStack Start (book stack) vs Next.js (BRIEF v3) | **Accepted 3 Dec 2026: TanStack Start** |
+| ADR-002 | DB + auth: Neon + Neon Auth vs Supabase | **Accepted 3 Dec 2026: Neon + Neon Auth** |
 | ADR-003 | Storage units: integer grams + integer sen | Accepted |
 | ADR-004 | Derived metrics computed on read, not stored | Accepted |
-| ADR-005 | Methane annualisation basis: 190 days default, 365 traceability test | Proposed (BRIEF v3 §6.1 #1) |
-| ADR-006 | `GWP_CH4 = 25`, shown as assumption | Proposed (§6.1 #2) |
-| ADR-007 | Drop the unexplained "0.53 m³ CH₄/day avoided" figure | Proposed (§6.1 #3) |
-| ADR-008 | Per-school RM formula = cohort RM/day ÷ 10 × 190 | Proposed (§6.1 #4) |
-| ADR-009 | Only landfill-pathway kg counts toward CH₄ potential | Proposed (§6.1 #5) |
-| ADR-010 | Invite-only accounts; no self-sign-up | Proposed |
-| ADR-011 | Region: Singapore for both Vercel and Neon | Proposed |
-| ADR-012 | No offline mode in MVP; paper fallback | Proposed |
+| ADR-005 | Methane annualisation basis: 190 days default, 365 traceability test | Accepted 3 Dec 2026 |
+| ADR-006 | `GWP_CH4 = 25`, shown as assumption | Accepted 3 Dec 2026 |
+| ADR-007 | Drop the unexplained "0.53 m³ CH₄/day avoided" figure | Accepted 3 Dec 2026 |
+| ADR-008 | Per-school RM formula = cohort RM/day ÷ 10 × 190 | Accepted 3 Dec 2026 |
+| ADR-009 | Only landfill-pathway kg counts toward CH₄ potential | Accepted 3 Dec 2026 |
+| ADR-010 | Invite-only accounts; no self-sign-up | Accepted 3 Dec 2026 |
+| ADR-011 | Region: Singapore for both Vercel and Neon | Accepted 3 Dec 2026 |
+| ADR-012 | No offline mode in MVP; paper fallback | Accepted 3 Dec 2026 |
 | ADR-013 | Baseline: school's own after ≥ 10 baseline days, else reference 12.2 g; plate-waste KPI `null` until own baseline; baseline period = first 10 operating days of the pilot term | **Accepted 3 Dec 2026** |
 | ADR-014 | Test-only sign-in on dev/preview, impossible in production | Accepted 3 Dec 2026 · **deferred to v1.1** (ADR-016) |
 | ADR-015 | Validation fixtures live in `src/schemas`; Zod schemas move to M1 | **Accepted 3 Dec 2026** |

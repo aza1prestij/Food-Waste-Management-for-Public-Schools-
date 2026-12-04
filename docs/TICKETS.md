@@ -53,7 +53,7 @@
 **Acceptance:**
 - Vercel linked to GitHub, functions in `sin1`; preview per PR; production hello page over HTTPS.
 - `.env.example` with names only.
-- `vercel.json` currently serves `mockups/` as a static site: switch it to the app, and keep the mockups reachable (e.g. served at `/mockups` or as a separate Vercel project).
+- Create a **new Vercel project** for the app in team `nur-azalila`. The mockups keep their own project (`sisa-kantin-mockups`, already live); move `vercel.json`'s mockup settings so that project keeps working.
 - `drizzle.config.ts`; server-only `src/db/client.ts`; health check `select 1` on the **dev** branch.
 **Out of scope:** tables · **Data:** none · **Risk:** low · **Depends:** MVP-03, MVP-01 · **Owner:** agent + human (credentials) · **Refs:** §2, §3, §7.4, §11, ADR-011
 
@@ -108,7 +108,7 @@
 **Acceptance:**
 - Neon Auth magic link; secure `HttpOnly` `SameSite=Lax` cookies; **self sign-up off**.
 - `requireSession()` → 401; `auth.ts` returns `{ userId, role, schoolIds, cohortId }`; typed `AppError` → status + polite message.
-- `npm run db:seed-users`: lead, coordinator, field in the demo cohort; runs with the preview seed; refuses in production.
+- `npm run db:seed-users`: lead, coordinator, field in the demo cohort, using **team-controlled inboxes** (e.g. plus-addresses of one team mailbox) so magic links can be opened; runs with the preview seed; refuses in production.
 **Out of scope:** invite page (v1.1) · **Data:** Neon Auth users, memberships, audit_events · **Risk:** medium · **Depends:** MVP-09 · **Owner:** agent · **Refs:** §8.1, §8.3, §13, §15, ADR-002, ADR-010
 
 ### MVP-11 · Access checks and access tests
@@ -163,7 +163,7 @@
 ### MVP-16 · RUNBOOK, restore, release, pilot users
 **Outcome:** The pilot can start, and we can recover if something goes wrong.
 **Acceptance:**
-- `RUNBOOK.md`: deploy; production migration (branch → rehearse → dump → apply → keep branch); add a user (Neon Auth + membership + audit event); weekly `pg_dump`; weekly audit-count SQL query; routine owner and calendar slot named.
+- `RUNBOOK.md`: deploy; production migration (branch → rehearse → dump → apply → keep branch); **add a school** (name, state, enrolment, portions, baseline period); add a user (Neon Auth + membership + audit event); weekly `pg_dump`; weekly audit-count SQL query; routine owner and calendar slot named.
 - Each pilot school added with `baseline_start…baseline_end` = first 10 operating days of the term (ADR-013).
 - One `pg_dump` **restored into a scratch branch**; main journey checked on it.
 - `/log` speed checked once on a mid-range phone on 4G (< 100 KB JS, interactive < 3 s).

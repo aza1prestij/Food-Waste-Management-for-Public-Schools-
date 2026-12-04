@@ -1,7 +1,7 @@
 # PLAYBOOK.md — How we build the Canteen Food Waste Platform ("Build With Me" method)
 
 > **Source:** *Build With Me* (uploaded 3 Dec 2026). This file maps the book's practices onto our project.
-> **Companion files:** `claude/ARCHITECTURE.md` (v0.3, MVP scope: how it is built; owner of stack, data, access), `claude/TICKETS.md` (build order), `claude/BRIEF.md` (v3: scope and formulas until split), `BRIEF-v2.md` (superseded).
+> **Companion files (all in `docs/`):** `ARCHITECTURE.md` (v0.3, MVP scope), `TICKETS.md` (build order), `BRIEF.md` (one page), `DECISIONS.md` (ADRs), `BRIEF-v3.md` (full spec, formula reference), `BRIEF-v2.md` (superseded). House rules: `AGENTS.md` at the repo root.
 > **Status:** Adopted as our working method · 3 Dec 2026 · updated 3 Dec 2026 (smoke test aligned with invite-only accounts)
 
 ---
@@ -10,9 +10,9 @@
 
 | Book step | What it produces | Our status |
 |---|---|---|
-| **0.0 Before class** | Password manager, 2FA, agent installed, starter repo chosen, setup check | ☐ To do (MVP-01) |
-| **1 Build the Brief** | One-page `BRIEF.md` + `AGENTS.md`/`CLAUDE.md` house rules | ◐ BRIEF v3 exists but is a long spec; must be cut to one page (MVP-02) |
-| **2 System design** | Stack, client/server split, Git repo, Vercel region | ◐ ARCHITECTURE v0.3 written; confirm ADR-001/002 (MVP-02) |
+| **0.0 Before class** | Password manager, 2FA, agent installed, starter repo chosen, setup check | ◐ Vercel team `nur-azalila` exists (mockups project live). Still to confirm: password manager, 2FA ×3, Neon project in Singapore, usage alerts (MVP-01) |
+| **1 Build the Brief** | One-page `BRIEF.md` + `AGENTS.md`/`CLAUDE.md` house rules | ◐ Drafted in MVP-02: one-page `docs/BRIEF.md`, `AGENTS.md`, `CLAUDE.md`; v3 spec kept as `docs/BRIEF-v3.md`. Sceptical-reviewer prompt still to run |
+| **2 System design** | Stack, client/server split, Git repo, Vercel region | ✅ ARCHITECTURE v0.3; ADR-001/002 accepted (`docs/DECISIONS.md`) |
 | **3 Database design** | Schema as code (Drizzle), constraints, roles grid, backups | ◐ In ARCHITECTURE §7–8 (DATA-MODEL.md split-out is v1.1) |
 | **4a Build** | Architecture page, definition of done, tickets, ticket loop | ◐ ARCHITECTURE v0.3 + TICKETS.md (16 MVP tickets) aligned; build starts at MVP-03 |
 | **4b Ship** | Commits, migrations on a Neon branch, preview → prod, smoke test, logs | ☐ |
