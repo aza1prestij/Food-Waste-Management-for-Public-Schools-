@@ -31,6 +31,8 @@ export const AuditInput = z
     notes: optionalText(500),
     /** Set after the user confirms replacing an existing entry for that day. */
     overwrite: formBoolean.optional(),
+    /** The saved entry's version the user saw; a replace only goes ahead if it still matches. */
+    expectedVersion: optionalText(64),
   })
   .refine((a) => a.auditDate <= todayInMalaysia(), {
     error: "The audit date can't be in the future.",
@@ -55,6 +57,7 @@ export const AuditInput = z
     portions: a.portions,
     notes: a.notes ?? null,
     overwrite: a.overwrite ?? false,
+    expectedVersion: a.expectedVersion ?? null,
   }));
 
 export type AuditInput = z.output<typeof AuditInput>;

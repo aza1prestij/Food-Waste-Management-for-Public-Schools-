@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, gte, lte, ne } from "drizzle-orm";
 import { db, schema } from "@/db/client";
 import { isDiverted, summarise, totalOf } from "@/domain/audit";
 import { isAct672State } from "@/domain/act672";
@@ -23,6 +23,18 @@ import { auditsForSchools, toRecord } from "./audits";
 export async function logDiversion(session: Session, input: DiversionInput) {
   await assertCanLogForSchool(session, input.schoolId);
   await db.transaction(async (tx) => {
+    const [overlap] = await tx
+      .select({ id: schema.diversionLogs.id })
+      .from(schema.diversionLogs)
+      .where(
+        and(
+          eq(schema.diversionLogs.schoolId, input.schoolId),
+          lte(schema.diversionLogs.periodStart, input.periodEnd),
+          gte(schema.diversionLogs.periodEnd, input.periodStart),
+        ),
+      )
+      .limit(1);
+    if (overlap) throw new AppError("validation", "These dates overlap a period already logged. Choose dates after it.");
     const [row] = await tx
       .insert(schema.diversionLogs)
       .values({ ...input, createdBy: session.email })
@@ -205,22 +217,23 @@ export async function buildExport(
 export function toCsv(rows: ExportRow[]): string {
   const esc = (v: unknown) => {
     if (v === null || v === undefined) return "";
-    const s = String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    let s = String(v);
+    // Stop spreadsheet formula injection from text such as a school name starting with "=".
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [EXPORT_COLUMNS.join(","), ...rows.map((row) => EXPORT_COLUMNS.map((c) => esc(row[c])).join(","))];
   return `﻿${lines.join("\r\n")}\r\n`;
 }
 
 export async function recentExports(session: Session, schoolIds: string[]) {
-  const rows = await db
-    .select()
-    .from(schema.exportsLog)
-    .where(eq(schema.exportsLog.cohortId, session.cohortId))
-    .orderBy(desc(schema.exportsLog.at))
-    .limit(10);
   // Coordinators see only their own exports; leads see the cohort's.
-  return session.role === "lead" ? rows : rows.filter((r) => r.actor === session.email && schoolIds.length > 0);
+  if (session.role !== "lead" && schoolIds.length === 0) return [];
+  const scope =
+    session.role === "lead"
+      ? eq(schema.exportsLog.cohortId, session.cohortId)
+      : and(eq(schema.exportsLog.cohortId, session.cohortId), eq(schema.exportsLog.actor, session.email));
+  return db.select().from(schema.exportsLog).where(scope).orderBy(desc(schema.exportsLog.at)).limit(10);
 }
 
 // ---------- Users (invite-only, ADR-010) ----------
@@ -245,14 +258,15 @@ export async function listMembers(session: Session) {
 
 export async function inviteMember(session: Session, input: InviteInput) {
   assertLead(session);
-  if (input.schoolId) await assertCanReadSchool(session, input.schoolId);
+  const schoolId = input.role === "lead" ? null : (input.schoolId ?? null);
+  if (schoolId) await assertCanReadSchool(session, schoolId);
   const [dupe] = await db
     .select({ id: schema.memberships.id })
     .from(schema.memberships)
     .where(
       and(
         eq(schema.memberships.email, input.email),
-        input.schoolId ? eq(schema.memberships.schoolId, input.schoolId) : eq(schema.memberships.role, "lead"),
+        schoolId ? eq(schema.memberships.schoolId, schoolId) : eq(schema.memberships.role, "lead"),
       ),
     )
     .limit(1);
@@ -261,7 +275,7 @@ export async function inviteMember(session: Session, input: InviteInput) {
     email: input.email,
     role: input.role,
     cohortId: session.cohortId,
-    schoolId: input.role === "lead" ? null : input.schoolId,
+    schoolId,
     invitedBy: session.email,
   });
 }

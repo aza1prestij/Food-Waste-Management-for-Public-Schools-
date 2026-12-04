@@ -21,6 +21,10 @@ describe("AuditInput", () => {
     expect(r).toMatchObject({ preG: 4600, postG: 5100, postStapleG: 2500, postVegG: null, inputG: null, notes: null });
     expect(r.overwrite).toBe(false);
   });
+  it("treats blank optional split fields as not recorded", () => {
+    const r = AuditInput.parse({ ...base, postStapleKg: "2.5", postVegKg: "", postProteinKg: "", postOtherKg: "" });
+    expect(r).toMatchObject({ postStapleG: 2500, postVegG: null, postProteinG: null, postOtherG: null });
+  });
   it("rejects negative kg", () => {
     expect(AuditInput.safeParse({ ...base, preKg: "-1" }).success).toBe(false);
   });

@@ -10,10 +10,16 @@ import { assertCanReadSchool } from "./access";
 import { requireSession, SCHOOL_COOKIE } from "./auth";
 import { failure, invalid, log, type ActionResult } from "./errors";
 import { authConfigured, neonAuth } from "./neon-auth";
-import { logAudit, type AuditRow } from "./services/audits";
+import { auditVersion, logAudit, type AuditRow } from "./services/audits";
 import { inviteMember, isInvited, logDiversion, setMemberStatus, updateSchool } from "./services/other";
 
 const form = (fd: FormData) => Object.fromEntries(fd.entries());
+
+/** Internal paths only: no scheme, no "//", no backslashes. */
+function safeNext(v: FormDataEntryValue | null): string {
+  const next = typeof v === "string" ? v : "/";
+  return /^\/(?!\/)[A-Za-z0-9/_\-?=&.%]*$/.test(next) ? next : "/";
+}
 
 // ---------- Sign in / out ----------
 
@@ -54,16 +60,26 @@ export async function chooseSchool(fd: FormData) {
   const session = await requireSession();
   const schoolId = uuid.safeParse(fd.get("schoolId"));
   if (schoolId.success) {
-    await assertCanReadSchool(session, schoolId.data);
-    (await cookies()).set(SCHOOL_COOKIE, schoolId.data, { httpOnly: true, sameSite: "lax", secure: true, path: "/" });
+    try {
+      await assertCanReadSchool(session, schoolId.data);
+      (await cookies()).set(SCHOOL_COOKIE, schoolId.data, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+      });
+    } catch (err) {
+      failure("chooseSchool", err);
+    }
   }
-  const next = String(fd.get("next") ?? "/");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  redirect(safeNext(fd.get("next")));
 }
 
 // ---------- Daily audit ----------
 
-export type SaveAuditResult = ActionResult<undefined> | { ok: false; message: string; conflict: AuditRow };
+export type SaveAuditResult =
+  | ActionResult<undefined>
+  | { ok: false; message: string; conflict: AuditRow; conflictVersion: string };
 
 export async function saveAudit(_prev: SaveAuditResult | null, fd: FormData): Promise<SaveAuditResult> {
   const session = await requireSession();
@@ -76,7 +92,12 @@ export async function saveAudit(_prev: SaveAuditResult | null, fd: FormData): Pr
     return failure("saveAudit", err);
   }
   if (outcome.status === "exists") {
-    return { ok: false, message: "This day is already logged.", conflict: outcome.existing };
+    return {
+      ok: false,
+      message: "This day is already logged.",
+      conflict: outcome.existing,
+      conflictVersion: auditVersion(outcome.existing),
+    };
   }
   log("audit_saved", { schoolId: parsed.data.schoolId, date: outcome.auditDate, overwrite: parsed.data.overwrite });
   revalidatePath("/", "layout");
@@ -135,12 +156,15 @@ export async function changeMemberStatus(fd: FormData) {
   const session = await requireSession();
   const id = uuid.safeParse(fd.get("id"));
   const status = fd.get("status") === "disabled" ? "disabled" : "active";
+  let error: string | null = null;
   if (id.success) {
     try {
       await setMemberStatus(session, id.data, status);
     } catch (err) {
-      failure("changeMemberStatus", err);
+      const res = failure("changeMemberStatus", err);
+      error = res.ok ? null : res.message;
     }
   }
   revalidatePath("/admin/users");
+  redirect(error ? `/admin/users?error=${encodeURIComponent(error)}` : "/admin/users");
 }

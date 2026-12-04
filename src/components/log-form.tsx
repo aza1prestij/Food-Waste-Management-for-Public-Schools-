@@ -26,6 +26,7 @@ export interface LogDefaults {
   portions: number;
   pathway: Pathway;
   existing: null | {
+    version: string;
     preKg: string;
     postKg: string;
     stapleKg: string;
@@ -114,6 +115,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const [editCounts, setEditCounts] = useState(false);
   const [notes, setNotes] = useState(e?.notes ?? "");
   const [overwrite, setOverwrite] = useState(!!e);
+  const [version, setVersion] = useState(e?.version ?? "");
   const [confirmed, setConfirmed] = useState(false);
   const [showWarn, setShowWarn] = useState(false);
 
@@ -126,6 +128,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const hasWarning = w.preHigh || w.postHigh || w.maybeGrams;
   const fe = state && !state.ok && "fieldErrors" in state ? state.fieldErrors : undefined;
   const conflict = state && !state.ok && "conflict" in state ? state.conflict : null;
+  const conflictVersion = state && !state.ok && "conflictVersion" in state ? state.conflictVersion : "";
 
   function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
     if (hasWarning && !confirmed) {
@@ -145,6 +148,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
   function replaceWithMine() {
     flushSync(() => {
       setOverwrite(true);
+      setVersion(conflictVersion);
       setConfirmed(true);
     });
     formRef.current?.requestSubmit();
@@ -154,6 +158,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
     <form ref={formRef} action={action} onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="schoolId" value={d.schoolId} />
       <input type="hidden" name="overwrite" value={overwrite ? "true" : "false"} />
+      <input type="hidden" name="expectedVersion" value={version} />
       <input type="hidden" name="enrolment" value={enrolment} />
       <input type="hidden" name="portions" value={portions} />
 
@@ -189,7 +194,12 @@ export function LogForm({ d }: { d: LogDefaults }) {
           type="date"
           max={d.today}
           value={date}
-          onChange={(ev) => setDate(ev.target.value)}
+          onChange={(ev) => {
+            // A different day must never silently replace that day's entry.
+            setDate(ev.target.value);
+            setOverwrite(false);
+            setVersion("");
+          }}
           className="h-8 rounded-full border border-line bg-white px-3 text-xs"
         />
         {editCounts ? null : (
@@ -262,11 +272,10 @@ export function LogForm({ d }: { d: LogDefaults }) {
       {split ? (
         <fieldset className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-white p-3">
           <legend className="px-1 text-[13px] font-semibold">Plate waste by type (optional)</legend>
-          <KgInput id="postStapleKg" label="Staple (rice)" value={staple} onChange={setStaple} />
-          <KgInput id="postVegKg" label="Vegetable" value={veg} onChange={setVeg} />
-          <KgInput id="postProteinKg" label="Protein" value={protein} onChange={setProtein} />
-          <KgInput id="postOtherKg" label="Other" value={other} onChange={setOther} />
-          {fe?.postStapleKg && <p className="field-error col-span-2">{fe.postStapleKg}</p>}
+          <KgInput id="postStapleKg" label="Staple (rice)" value={staple} onChange={setStaple} error={fe?.postStapleKg} />
+          <KgInput id="postVegKg" label="Vegetable" value={veg} onChange={setVeg} error={fe?.postVegKg} />
+          <KgInput id="postProteinKg" label="Protein" value={protein} onChange={setProtein} error={fe?.postProteinKg} />
+          <KgInput id="postOtherKg" label="Other" value={other} onChange={setOther} error={fe?.postOtherKg} />
         </fieldset>
       ) : (
         <button type="button" onClick={() => setSplit(true)} className="self-start py-1 text-[13px] font-semibold text-brand">

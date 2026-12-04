@@ -5,7 +5,7 @@ import { fmtDate } from "@/domain/format";
 import { gramsToKg } from "@/domain/units";
 import { isoDate, todayInMalaysia } from "@/schemas/common";
 import { param, phoneContext } from "@/server/context";
-import { getAudit } from "@/server/services/audits";
+import { auditVersion, getAudit } from "@/server/services/audits";
 
 export const metadata = { title: "Log daily audit" };
 
@@ -36,6 +36,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
           portions: school.avgDailyPortions,
           pathway: school.recoverySetup === "bsfl" ? "bsfl" : school.recoverySetup === "none" ? "landfill" : "aerobic_compost",
           existing: existing && {
+            version: auditVersion(existing),
             preKg: kg(existing.preG),
             postKg: kg(existing.postG),
             stapleKg: kg(existing.postStapleG),

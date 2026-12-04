@@ -26,13 +26,30 @@ export type LogAuditOutcome =
   | { status: "saved"; auditDate: string }
   | { status: "exists"; existing: AuditRow };
 
+/** Version token for optimistic concurrency on a day's audit. */
+export const auditVersion = (r: Pick<AuditRow, "updatedAt">) => r.updatedAt.toISOString();
+
+const isUniqueViolation = (err: unknown) =>
+  typeof err === "object" && err !== null && "code" in err && (err as { code?: string }).code === "23505";
+
 /**
  * Save one day's audit (ARCHITECTURE.md §9.1). One audit per school per day: an existing day
  * is only replaced after the user confirms, and the old values go to the change log.
  */
 export async function logAudit(session: Session, input: AuditInput): Promise<LogAuditOutcome> {
   await assertCanLogForSchool(session, input.schoolId);
+  try {
+    return await writeAudit(session, input);
+  } catch (err) {
+    // Two first saves for the same day at once: the unique constraint stops the second one.
+    if (!isUniqueViolation(err)) throw err;
+    const existing = await getAudit(session, input.schoolId, input.auditDate);
+    if (!existing) throw err;
+    return { status: "exists", existing };
+  }
+}
 
+async function writeAudit(session: Session, input: AuditInput): Promise<LogAuditOutcome> {
   return db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
@@ -57,7 +74,10 @@ export async function logAudit(session: Session, input: AuditInput): Promise<Log
       updatedAt: new Date(),
     };
 
-    if (existing && !input.overwrite) return { status: "exists", existing } as const;
+    // Replace only with explicit confirmation of the exact version the user saw.
+    if (existing && (!input.overwrite || input.expectedVersion !== auditVersion(existing))) {
+      return { status: "exists", existing } as const;
+    }
 
     if (existing) {
       await tx.update(schema.wasteAudits).set(values).where(eq(schema.wasteAudits.id, existing.id));

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MALAYSIAN_STATES } from "@/domain/act672";
 import { rmToSen } from "@/domain/units";
-import { isoDate, kgField, positiveInt, toGrams, uuid } from "./common";
+import { isoDate, positiveInt, toGrams, uuid } from "./common";
 
 export const RECOVERY_SETUPS = ["none", "leased_composter", "drum", "bsfl"] as const;
 export const SCHOOL_LEVELS = ["primary", "secondary"] as const;
@@ -13,6 +13,16 @@ const emailField = z.preprocess(
   (v) => (typeof v === "string" ? v.trim().toLowerCase() : v),
   z.email({ error: "Enter a valid email address." }),
 );
+
+/** kg over a whole period (many days), so no 500 kg daily cap. */
+const periodKg = (label: string) =>
+  z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.coerce
+      .number({ error: `${label}: enter a number in kg.` })
+      .min(0, { error: `${label} can't be negative.` })
+      .max(100_000, { error: `${label} looks too large.` }),
+  );
 
 const money = (label: string) =>
   z.preprocess(
@@ -30,9 +40,9 @@ export const DiversionInput = z
     periodStart: isoDate,
     periodEnd: isoDate,
     method: z.enum(DIVERSION_METHODS),
-    divertedKg: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().min(0).max(100_000)),
-    outputKg: kgField("Bio-fertiliser made"),
-    soldKg: kgField("Sold"),
+    divertedKg: periodKg("Food waste put in"),
+    outputKg: periodKg("Bio-fertiliser made"),
+    soldKg: periodKg("Sold"),
     priceRm: money("Price"),
     operatingCostRm: money("Lease and running cost"),
   })

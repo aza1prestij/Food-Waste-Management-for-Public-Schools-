@@ -13,9 +13,17 @@ Checks before a PR: `npm run typecheck && npm run lint && npm run test:coverage 
 
 Each Neon branch has its own auth. For a branch:
 1. Enable Auth (Console → Better Auth) and the **Magic Link** plugin (link expiry 15 min).
+   **Turn email + password sign-in off** and leave social providers off: access is granted by verified email, so magic link must be the only way in. The app also ignores unverified emails.
 2. Add the site's origin under trusted domains (localhost is pre-approved).
 3. Set `NEON_AUTH_BASE_URL` (that branch's Auth URL) and a new random `NEON_AUTH_COOKIE_SECRET` (`openssl rand -base64 32`).
 4. For production, configure a real email provider (Neon's shared sender is for development).
+
+## Known limits (pilot)
+
+- The sign-in form says whether an email is invited (helpful for staff; it also lets someone test addresses). There is no rate limit yet.
+- "Change for today" lets a logger override enrolment and portions for one day; values are stored as that day's snapshot and recorded in the change log.
+- Overlapping compost periods are refused by the app, not yet by a database constraint.
+- Export downloads are logged when the file is built.
 
 ## Deploy
 

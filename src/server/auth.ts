@@ -37,7 +37,8 @@ async function signedInIdentity(): Promise<{ email: string; authUserId: string |
   if (!authConfigured()) return null;
   const { data } = await neonAuth().getSession();
   const user = data?.user;
-  if (!user?.email) return null;
+  // Only verified emails count: access is granted by email, so it must be proven (magic link verifies it).
+  if (!user?.email || !user.emailVerified) return null;
   return { email: user.email.toLowerCase(), authUserId: user.id ?? null };
 }
 
@@ -48,18 +49,22 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const identity = await signedInIdentity();
   if (!identity) return null;
 
-  const rows = await db
+  const allRows = await db
     .select()
     .from(schema.memberships)
     .where(and(eq(schema.memberships.email, identity.email), ne(schema.memberships.status, "disabled")));
-  if (!rows.length) return null;
+  if (!allRows.length) return null;
+  // A person belongs to one cohort at a time: use the cohort of their highest role.
+  const top = allRows.reduce((best, r) => (RANK[r.role] > RANK[best.role] ? r : best));
+  const rows = allRows.filter((r) => r.cohortId === top.cohortId);
 
-  // First sign-in turns an invitation into an active account.
-  if (rows.some((r) => r.status === "invited" || r.authUserId !== identity.authUserId)) {
+  // First real sign-in turns invitations into active rows. Disabled rows are never touched,
+  // and the local dev bypass (no auth user id) never writes.
+  if (identity.authUserId && rows.some((r) => r.status === "invited" || r.authUserId !== identity.authUserId)) {
     await db
       .update(schema.memberships)
       .set({ status: "active", authUserId: identity.authUserId, lastSignInAt: new Date(), updatedAt: new Date() })
-      .where(eq(schema.memberships.email, identity.email));
+      .where(and(eq(schema.memberships.email, identity.email), ne(schema.memberships.status, "disabled")));
   }
 
   const role = rows.reduce<Role>((best, r) => (RANK[r.role] > RANK[best] ? r.role : best), "field");
@@ -70,7 +75,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
       if (!prev || RANK[r.role] > RANK[prev]) schoolRoles.set(r.schoolId, r.role);
     }
   }
-  const cohortId = rows[0]!.cohortId;
+  const cohortId = top.cohortId;
   return { email: identity.email, authUserId: identity.authUserId, role, cohortId, schoolRoles, schoolIds: [...schoolRoles.keys()] };
 });
 

@@ -11,7 +11,9 @@ export const metadata = { title: "Users" };
 const ROLE = { field: "Field officer", coordinator: "Coordinator", lead: "Programme lead" };
 const STATUS = { invited: "Invited", active: "Active", disabled: "Removed" };
 
-export default async function UsersPage() {
+export default async function UsersPage({ searchParams }: PageProps<"/admin/users">) {
+  const sp = await searchParams;
+  const error = typeof sp.error === "string" ? sp.error.slice(0, 200) : null;
   const session = await requireSession();
   if (session.role !== "lead") notFound();
   const [members, schools] = await Promise.all([listMembers(session), listVisibleSchools(session)]);
@@ -23,6 +25,11 @@ export default async function UsersPage() {
         Invite-only. Each person sees only the schools you assign. We store staff emails only.
       </p>
 
+      {error && (
+        <div className="alert-bad mt-4" role="alert">
+          {error}
+        </div>
+      )}
       <div className="mt-6">
         <InviteForm schools={schools.map((s) => ({ id: s.id, name: s.name }))} />
       </div>
