@@ -1,22 +1,29 @@
 # Sisa Kantin: canteen food waste platform (SDG 12.3.1(b))
 
-Design and planning repo for the school canteen food-waste baseline platform
-(Sustainability Ecosystem Framework, Hulu Selangor pilot).
+A mobile-first web app for the school canteen food-waste baseline (Sustainability Ecosystem Framework, Hulu Selangor pilot). Canteen staff log daily kitchen and plate waste in under a minute; coordinators and programme leads see per-school and cohort results against the 12.2 g/student/day baseline and export a UNEP Food Waste Index Level 2 dataset.
 
 ## What's here
 
 | Path | What it is |
 |---|---|
-| `mockups/` | Static, clickable mockups: 12 MVP screens + 5 edge states. Open `mockups/index.html`. |
-| `docs/BRIEF.md` | Product brief v3: scope, formulas, constants, data model, milestones |
-| `docs/ARCHITECTURE.md` | System architecture, layers, data, access, CI/CD, ADR index |
-| `docs/PLAYBOOK.md` | How we build ("Build With Me" method): gates, ticket loop, ship checklist |
-| `docs/BRIEF-v2.md` | Earlier brief, superseded by v3 |
+| `src/domain` | Pure calculation engine: every formula and constant, with citations and golden-fixture tests |
+| `src/schemas` | Zod validation shared by forms and server |
+| `src/db` | Drizzle schema (integer grams and sen, "never break" constraints), migrate and seed scripts |
+| `src/server` | Session, role/school access checks, server actions and services |
+| `src/app`, `src/components` | Next.js pages, built from the mockups |
+| `drizzle/` | Generated SQL migrations (committed, reviewed) |
+| `docs/` | Brief, architecture, playbook, decisions (ADR log), runbook |
+| `mockups/` | The original static mockups (reference only) |
 
-## Mockups
+## Screens
 
-- Plain HTML + one shared `app.css`; no build step.
-- Deployed to Vercel as a static site (`vercel.json` serves the `mockups/` folder).
-- All schools, people and numbers are demo data. Nothing is saved.
-- Start the phone walkthrough at `02-Home.html`. On the Log screen the totals update live.
-- Source of truth for the designs is the Claude Design canvas; these pages are an export of it.
+Phone: home, log daily audit (with live preview, 50 kg warning, "did you mean grams?", one-audit-per-day replace flow), result card, history, compost & diversion, weighing guide.
+Laptop: school dashboard, school profile, cohort dashboard, export (CSV/JSON), users (invite-only), sign-in by magic link, 404.
+
+## Run it
+
+See `docs/RUNBOOK.md`. In short: Node 22, `npm install`, fill `.env.local` from `.env.example` with **dev** branch values, `npm run db:migrate && npm run db:seed`, `npm run dev`.
+
+Stack: Next.js 16, TypeScript (strict), Tailwind 4, Drizzle + Neon Postgres, Neon Auth (Managed Better Auth), Zod 4, Vitest. Hosted on Vercel (`sin1`) with Neon in Singapore.
+
+All schools, people and numbers in the seed are demo data.
