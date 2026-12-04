@@ -12,7 +12,8 @@ export function neonAuth(): NeonAuth {
   if (!baseUrl || !secret) {
     throw new Error("NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET must be set.");
   }
-  instance = createNeonAuth({ baseUrl, cookies: { secret } });
+  // "lax" so the session survives arriving from a link in an email (a cross-site navigation).
+  instance = createNeonAuth({ baseUrl, cookies: { secret, sameSite: "lax" } });
   return instance;
 }
 
