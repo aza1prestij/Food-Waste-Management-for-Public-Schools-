@@ -39,7 +39,8 @@ export function SignInForm({ initialError }: { initialError?: string }) {
     const res = await checkInvited(prev, fd);
     if (res.ok) {
       try {
-        await authClient.signIn.magicLink({ email: res.data, callbackURL: "/" });
+        const out = await authClient.signIn.magicLink({ email: res.data, callbackURL: "/" });
+        if (out && typeof out === "object" && "error" in out && out.error) throw out.error;
         setSent(true);
       } catch (err) {
         console.error(err);
