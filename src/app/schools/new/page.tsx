@@ -20,6 +20,7 @@ export default async function NewSchoolPage() {
       <div className="max-w-3xl">
         <ProfileForm
           d={{
+            act672: false,
             schoolId: "",
             name: "",
             state: "Selangor",

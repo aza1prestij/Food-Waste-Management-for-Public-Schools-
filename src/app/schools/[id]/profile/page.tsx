@@ -38,6 +38,7 @@ export default async function ProfilePage({ params }: PageProps<"/schools/[id]/p
       <div className="max-w-3xl">
         <ProfileForm
           d={{
+            act672: school.act672,
             schoolId: id,
             name: school.name,
             state: school.state,

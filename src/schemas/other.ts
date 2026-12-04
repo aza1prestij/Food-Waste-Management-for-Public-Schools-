@@ -74,6 +74,8 @@ const SchoolFields = z.object({
   enrolment: positiveInt("Enrolment"),
   avgDailyPortions: positiveInt("Average portions"),
   recoverySetup: z.enum(RECOVERY_SETUPS),
+  /** Act 672 adoption is phased by local authority (e.g. Selangor from 2026), so the state is only a default. */
+  act672: z.enum(["mandatory", "voluntary"]).optional(),
   baselineStart: z.preprocess((v) => (v === "" ? undefined : v), isoDate.optional()),
   baselineEnd: z.preprocess((v) => (v === "" ? undefined : v), isoDate.optional()),
 });

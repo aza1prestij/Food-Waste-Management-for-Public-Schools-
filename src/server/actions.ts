@@ -144,6 +144,7 @@ export async function addSchool(_prev: ActionResult | null, fd: FormData): Promi
   } catch (err) {
     return failure("addSchool", err);
   }
+  log("school_added", { schoolId: id });
   revalidatePath("/", "layout");
   redirect(`/schools/${id}?saved=1`);
 }

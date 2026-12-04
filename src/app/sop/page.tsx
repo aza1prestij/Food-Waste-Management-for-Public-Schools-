@@ -55,11 +55,9 @@ export default async function SopPage() {
       <section className="card">
         <h2 className="text-[15px] font-semibold">Source separation</h2>
         <p className="mt-2 text-sm text-muted-2">
-          Mandatory under Act 672 in {ACT_672_STATES.join(", ")}; voluntary elsewhere, including Selangor. Keep food
-          waste in its own bin so it can be weighed and composted.
-        </p>
-        <p className="mt-2 text-xs text-warn">
-          To confirm with SWCorp before the pilot: the current Act 672 state list and segregation categories.
+          Mandatory under Act 672 in {ACT_672_STATES.join(", ")}. Selangor is adopting the Act in phases across its
+          12 local councils, so ask your PBT whether it applies to your school yet. Either way, keep food waste in its
+          own bin so it can be weighed and composted.
         </p>
       </section>
 
@@ -69,7 +67,10 @@ export default async function SopPage() {
           Primary pupils need smaller rice portions than secondary pupils. Offer a &ldquo;small&rdquo; option and
           second helpings instead of one large plate.
         </p>
-        <p className="mt-2 text-xs text-warn">To add: target serving sizes for primary and secondary pupils.</p>
+        <p className="mt-2 text-xs text-muted">
+          For portion sizes, follow the KKM–KPM <em>Panduan Pengurusan Kantin Sekolah Sihat</em> and the serving-size
+          appendix of KKM&apos;s <em>Modul Latihan Katering Sihat</em>.
+        </p>
       </section>
 
       <section className="alert-ok">

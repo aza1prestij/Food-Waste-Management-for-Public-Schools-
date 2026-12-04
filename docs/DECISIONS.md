@@ -22,10 +22,13 @@ Status as of 4 Dec 2026, when the first real build was made. "Accepted" means th
 | ADR-017 | Programme leads add schools to their cohort and can edit any school profile in it (someone has to own the registry); coordinators edit only their own school | Accepted (new) | `createSchool()`, `assertCanEditSchool()` |
 | ADR-016 | No chart library: weekly trend is plain SVG to keep pages light | Accepted (new) | `src/components/trend-chart.tsx` |
 
+| ADR-018 | Act 672 status is per school: defaults from the state, can be overridden. Selangor is adopting the Act council by council (Cabinet approval Jul 2026) | Accepted (new) | `SchoolFields.act672`, `act672.ts` |
+| ADR-019 | Pilot cohort starts with the 2027 school session (4 Jan 2027, KPM calendar) | Accepted (new) | production cohort |
+
 ## Still open
 
-1. Act 672 state list and segregation categories: verify with SWCorp before release.
-2. Target serving sizes for primary and secondary pupils (SOP page placeholder).
+1. SWCorp's food-waste segregation categories for the SOP page.
+2. Serving sizes: the SOP points to the KKM–KPM healthy-canteen guide; no figures are hard-coded.
 3. Bahasa Melayu UI: strings are not yet behind a `t()` helper.
-4. Term and holiday calendar for the pilot district.
+4. School holidays: 2027 term breaks are not yet excluded from "expected days".
 5. Production email provider for Neon Auth (the shared sender is for development only).
