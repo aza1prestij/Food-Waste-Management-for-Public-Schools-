@@ -1,7 +1,9 @@
 # Temporary: generates the first migration and package-lock.json on this branch. Removed after use.
 name: Bootstrap generated files
 on:
-  workflow_dispatch:
+  push:
+    branches: [feat/real-app]
+    paths: [".github/workflows/bootstrap.yml"]
 permissions:
   contents: write
 jobs:
