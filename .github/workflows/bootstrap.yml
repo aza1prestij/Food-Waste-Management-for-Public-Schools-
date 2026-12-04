@@ -1,0 +1,22 @@
+# Temporary: generates the first migration and package-lock.json on this branch. Removed after use.
+name: Bootstrap generated files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx drizzle-kit generate --name init
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add drizzle package-lock.json
+          git commit -m "Add generated initial migration and package-lock.json"
+          git push

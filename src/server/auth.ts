@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { db, schema } from "@/db/client";
 import { authConfigured, neonAuth } from "./neon-auth";
@@ -42,6 +43,8 @@ async function signedInIdentity(): Promise<{ email: string; authUserId: string |
 
 /** The current user and their assignments, or null. Cached per request. */
 export const getSession = cache(async (): Promise<Session | null> => {
+  // Every page that reads the session is private and must render per request, never at build time.
+  await connection();
   const identity = await signedInIdentity();
   if (!identity) return null;
 
