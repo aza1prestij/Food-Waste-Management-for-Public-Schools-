@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfigured, neonAuth } from "@/server/neon-auth";
 
-// Runs before every page request. Neon Auth's middleware finishes magic-link sign-in (it swaps the
-// one-time verifier in the return URL for a session cookie), refreshes sessions and sends signed-out
-// visitors to /sign-in. Pages still check the session and role themselves (src/server/auth.ts).
+// Runs before every page request. Neon Auth's middleware refreshes sessions and sends signed-out
+// visitors to /sign-in. The magic link itself is completed by /auth/callback in the browser.
+// Pages still check the session and role themselves (src/server/auth.ts).
 
 let authMiddleware: ((req: NextRequest) => Promise<Response>) | null = null;
 
@@ -12,7 +12,7 @@ export default async function proxy(request: NextRequest) {
   if (devBypass || !authConfigured()) return NextResponse.next();
   authMiddleware ??= neonAuth().middleware({
     loginUrl: "/sign-in",
-    publicRoutes: ["/sign-in", "/sop"],
+    publicRoutes: ["/sign-in", "/sop", "/auth/callback"],
   }) as (req: NextRequest) => Promise<Response>;
   return authMiddleware(request);
 }
