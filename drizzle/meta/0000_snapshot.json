@@ -1,0 +1,915 @@
+{
+  "id": "a82fdcdf-8c84-4e8d-b845-7ce31036f7ed",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.audit_events": {
+      "name": "audit_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity": {
+          "name": "entity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "before": {
+          "name": "before",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "after": {
+          "name": "after",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "audit_events_entity_idx": {
+          "name": "audit_events_entity_idx",
+          "columns": [
+            {
+              "expression": "entity",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "entity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cohorts": {
+      "name": "cohorts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "district": {
+          "name": "district",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.diversion_logs": {
+      "name": "diversion_logs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "school_id": {
+          "name": "school_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period_start": {
+          "name": "period_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period_end": {
+          "name": "period_end",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "method": {
+          "name": "method",
+          "type": "diversion_method",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "diverted_g": {
+          "name": "diverted_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "output_g": {
+          "name": "output_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sold_g": {
+          "name": "sold_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_sen_per_kg": {
+          "name": "price_sen_per_kg",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operating_cost_sen": {
+          "name": "operating_cost_sen",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "diversion_school_idx": {
+          "name": "diversion_school_idx",
+          "columns": [
+            {
+              "expression": "school_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "period_start",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "diversion_logs_school_id_schools_id_fk": {
+          "name": "diversion_logs_school_id_schools_id_fk",
+          "tableFrom": "diversion_logs",
+          "tableTo": "schools",
+          "columnsFrom": [
+            "school_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "diversion_period_order": {
+          "name": "diversion_period_order",
+          "value": "\"diversion_logs\".\"period_end\" >= \"diversion_logs\".\"period_start\""
+        },
+        "diversion_nonneg": {
+          "name": "diversion_nonneg",
+          "value": "\"diversion_logs\".\"diverted_g\" >= 0 AND \"diversion_logs\".\"output_g\" >= 0 AND \"diversion_logs\".\"sold_g\" >= 0"
+        },
+        "diversion_output_le_input": {
+          "name": "diversion_output_le_input",
+          "value": "\"diversion_logs\".\"output_g\" <= \"diversion_logs\".\"diverted_g\""
+        },
+        "diversion_sold_le_output": {
+          "name": "diversion_sold_le_output",
+          "value": "\"diversion_logs\".\"sold_g\" <= \"diversion_logs\".\"output_g\""
+        },
+        "diversion_money_nonneg": {
+          "name": "diversion_money_nonneg",
+          "value": "\"diversion_logs\".\"price_sen_per_kg\" >= 0 AND \"diversion_logs\".\"operating_cost_sen\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.exports_log": {
+      "name": "exports_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "cohort_id": {
+          "name": "cohort_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_label": {
+          "name": "scope_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period_start": {
+          "name": "period_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "period_end": {
+          "name": "period_end",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "format": {
+          "name": "format",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rows": {
+          "name": "rows",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "constants_version": {
+          "name": "constants_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "exports_log_cohort_id_cohorts_id_fk": {
+          "name": "exports_log_cohort_id_cohorts_id_fk",
+          "tableFrom": "exports_log",
+          "tableTo": "cohorts",
+          "columnsFrom": [
+            "cohort_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.memberships": {
+      "name": "memberships",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cohort_id": {
+          "name": "cohort_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "school_id": {
+          "name": "school_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "member_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'invited'"
+        },
+        "auth_user_id": {
+          "name": "auth_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invited_by": {
+          "name": "invited_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_sign_in_at": {
+          "name": "last_sign_in_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "memberships_email_idx": {
+          "name": "memberships_email_idx",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "memberships_cohort_id_cohorts_id_fk": {
+          "name": "memberships_cohort_id_cohorts_id_fk",
+          "tableFrom": "memberships",
+          "tableTo": "cohorts",
+          "columnsFrom": [
+            "cohort_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "memberships_school_id_schools_id_fk": {
+          "name": "memberships_school_id_schools_id_fk",
+          "tableFrom": "memberships",
+          "tableTo": "schools",
+          "columnsFrom": [
+            "school_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "memberships_email_school_uq": {
+          "name": "memberships_email_school_uq",
+          "nullsNotDistinct": true,
+          "columns": [
+            "email",
+            "school_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "memberships_email_lower": {
+          "name": "memberships_email_lower",
+          "value": "\"memberships\".\"email\" = lower(\"memberships\".\"email\")"
+        },
+        "memberships_school_for_non_lead": {
+          "name": "memberships_school_for_non_lead",
+          "value": "\"memberships\".\"role\" = 'lead' OR \"memberships\".\"school_id\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.schools": {
+      "name": "schools",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "cohort_id": {
+          "name": "cohort_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "district": {
+          "name": "district",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "act672": {
+          "name": "act672",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "level": {
+          "name": "level",
+          "type": "school_level",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enrolment": {
+          "name": "enrolment",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "avg_daily_portions": {
+          "name": "avg_daily_portions",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recovery_setup": {
+          "name": "recovery_setup",
+          "type": "recovery_setup",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'none'"
+        },
+        "baseline_start": {
+          "name": "baseline_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "baseline_end": {
+          "name": "baseline_end",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "schools_cohort_idx": {
+          "name": "schools_cohort_idx",
+          "columns": [
+            {
+              "expression": "cohort_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "schools_cohort_id_cohorts_id_fk": {
+          "name": "schools_cohort_id_cohorts_id_fk",
+          "tableFrom": "schools",
+          "tableTo": "cohorts",
+          "columnsFrom": [
+            "cohort_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "schools_enrolment_positive": {
+          "name": "schools_enrolment_positive",
+          "value": "\"schools\".\"enrolment\" > 0"
+        },
+        "schools_portions_positive": {
+          "name": "schools_portions_positive",
+          "value": "\"schools\".\"avg_daily_portions\" > 0"
+        },
+        "schools_baseline_order": {
+          "name": "schools_baseline_order",
+          "value": "\"schools\".\"baseline_start\" IS NULL OR \"schools\".\"baseline_end\" IS NULL OR \"schools\".\"baseline_end\" >= \"schools\".\"baseline_start\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.waste_audits": {
+      "name": "waste_audits",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "school_id": {
+          "name": "school_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "audit_date": {
+          "name": "audit_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pre_g": {
+          "name": "pre_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "post_g": {
+          "name": "post_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "post_staple_g": {
+          "name": "post_staple_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "post_veg_g": {
+          "name": "post_veg_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "post_protein_g": {
+          "name": "post_protein_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "post_other_g": {
+          "name": "post_other_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "input_g": {
+          "name": "input_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pathway": {
+          "name": "pathway",
+          "type": "pathway",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enrolment_snapshot": {
+          "name": "enrolment_snapshot",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "portions_snapshot": {
+          "name": "portions_snapshot",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "waste_audits_school_id_schools_id_fk": {
+          "name": "waste_audits_school_id_schools_id_fk",
+          "tableFrom": "waste_audits",
+          "tableTo": "schools",
+          "columnsFrom": [
+            "school_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "waste_audits_school_day_uq": {
+          "name": "waste_audits_school_day_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "school_id",
+            "audit_date"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "waste_audits_pre_range": {
+          "name": "waste_audits_pre_range",
+          "value": "\"waste_audits\".\"pre_g\" BETWEEN 0 AND 500000"
+        },
+        "waste_audits_post_range": {
+          "name": "waste_audits_post_range",
+          "value": "\"waste_audits\".\"post_g\" BETWEEN 0 AND 500000"
+        },
+        "waste_audits_split_nonneg": {
+          "name": "waste_audits_split_nonneg",
+          "value": "coalesce(\"waste_audits\".\"post_staple_g\",0) >= 0 AND coalesce(\"waste_audits\".\"post_veg_g\",0) >= 0 AND coalesce(\"waste_audits\".\"post_protein_g\",0) >= 0 AND coalesce(\"waste_audits\".\"post_other_g\",0) >= 0"
+        },
+        "waste_audits_split_le_post": {
+          "name": "waste_audits_split_le_post",
+          "value": "coalesce(\"waste_audits\".\"post_staple_g\",0) + coalesce(\"waste_audits\".\"post_veg_g\",0) + coalesce(\"waste_audits\".\"post_protein_g\",0) + coalesce(\"waste_audits\".\"post_other_g\",0) <= \"waste_audits\".\"post_g\""
+        },
+        "waste_audits_input_nonneg": {
+          "name": "waste_audits_input_nonneg",
+          "value": "\"waste_audits\".\"input_g\" IS NULL OR \"waste_audits\".\"input_g\" >= 0"
+        },
+        "waste_audits_enrolment_positive": {
+          "name": "waste_audits_enrolment_positive",
+          "value": "\"waste_audits\".\"enrolment_snapshot\" > 0"
+        },
+        "waste_audits_portions_positive": {
+          "name": "waste_audits_portions_positive",
+          "value": "\"waste_audits\".\"portions_snapshot\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.diversion_method": {
+      "name": "diversion_method",
+      "schema": "public",
+      "values": [
+        "aerobic_compost",
+        "bsfl",
+        "other"
+      ]
+    },
+    "public.school_level": {
+      "name": "school_level",
+      "schema": "public",
+      "values": [
+        "primary",
+        "secondary"
+      ]
+    },
+    "public.member_status": {
+      "name": "member_status",
+      "schema": "public",
+      "values": [
+        "invited",
+        "active",
+        "disabled"
+      ]
+    },
+    "public.pathway": {
+      "name": "pathway",
+      "schema": "public",
+      "values": [
+        "landfill",
+        "aerobic_compost",
+        "bsfl",
+        "other"
+      ]
+    },
+    "public.recovery_setup": {
+      "name": "recovery_setup",
+      "schema": "public",
+      "values": [
+        "none",
+        "leased_composter",
+        "drum",
+        "bsfl"
+      ]
+    },
+    "public.role": {
+      "name": "role",
+      "schema": "public",
+      "values": [
+        "field",
+        "coordinator",
+        "lead"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

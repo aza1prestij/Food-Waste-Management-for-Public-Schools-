@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Design tokens taken from the Claude Design mockups (mockups/app.css). */
+@theme {
+  --color-brand: #1f6f4a;
+  --color-brand-dark: #16533a;
+  --color-brand-soft: #e7f1ec;
+  --color-brand-ink: #1f3a2d;
+  --color-ink: #1b1f1d;
+  --color-muted: #5a625e;
+  --color-muted-2: #4a524e;
+  --color-line: #e3e6e2;
+  --color-field: #c9cec9;
+  --color-track: #e7eae6;
+  --color-canvas: #f7f7f4;
+  --color-frame: #e4e8e3;
+  --color-warn: #b45309;
+  --color-warn-soft: #fff4e5;
+  --color-warn-ink: #5c2e00;
+  --color-bad: #b42318;
+  --color-bad-soft: #fdecea;
+  --color-model: #9a5b13;
+  --color-model-soft: #fbf3e8;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  a {
+    @apply text-brand;
+  }
+  a:hover {
+    @apply text-brand-dark;
+  }
+  input,
+  select,
+  button,
+  textarea {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  svg.icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white p-[18px];
+  }
+  .tile {
+    @apply rounded-[14px] border border-line bg-white p-3.5;
+  }
+  .label {
+    @apply text-sm font-semibold;
+  }
+  .hint {
+    @apply text-[13px] leading-snug text-muted;
+  }
+  .input {
+    @apply h-[52px] w-full rounded-xl border-[1.5px] border-field bg-white px-4 text-base text-ink;
+  }
+  .input:focus {
+    @apply border-brand outline-none;
+  }
+  .btn {
+    @apply inline-flex h-[54px] items-center justify-center gap-2 rounded-xl bg-brand px-5 text-base font-semibold text-white no-underline;
+  }
+  .btn:hover {
+    @apply bg-brand-dark text-white;
+  }
+  .btn:disabled {
+    @apply opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex h-[54px] items-center justify-center gap-2 rounded-xl border-[1.5px] border-field bg-white px-5 text-base font-semibold text-ink no-underline;
+  }
+  .btn-sm {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-brand px-4 text-sm font-semibold text-white no-underline;
+  }
+  .btn-sm-secondary {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-field bg-white px-4 text-sm font-semibold text-ink no-underline;
+  }
+  .num {
+    @apply font-display font-semibold tabular-nums;
+  }
+  .alert-warn {
+    @apply rounded-xl border-[1.5px] border-warn bg-warn-soft px-3.5 py-3 text-[13px] leading-snug text-warn-ink;
+  }
+  .alert-bad {
+    @apply rounded-xl border-[1.5px] border-bad bg-bad-soft px-3.5 py-3 text-sm leading-snug text-bad;
+  }
+  .alert-ok {
+    @apply rounded-xl bg-brand-soft px-4 py-3.5 text-sm leading-snug text-brand-ink;
+  }
+  .field-error {
+    @apply mt-1 text-[13px] font-medium text-bad;
+  }
+}

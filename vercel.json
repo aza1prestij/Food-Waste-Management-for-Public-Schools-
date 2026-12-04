@@ -1,4 +1,5 @@
 {
-  "outputDirectory": "mockups",
-  "cleanUrls": false
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["sin1"]
 }
