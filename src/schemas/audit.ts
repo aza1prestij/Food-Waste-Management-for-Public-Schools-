@@ -1,0 +1,60 @@
+import { z } from "zod";
+import { PATHWAYS } from "@/domain/audit";
+import {
+  formBoolean,
+  isoDate,
+  kgField,
+  optionalKgField,
+  optionalText,
+  positiveInt,
+  todayInMalaysia,
+  toGrams,
+  toGramsOrNull,
+  uuid,
+} from "./common";
+
+/** Daily audit form (BRIEF.md §3.1, §7.2). Parsed on the server for every save. */
+export const AuditInput = z
+  .object({
+    schoolId: uuid,
+    auditDate: isoDate,
+    preKg: kgField("Kitchen waste"),
+    postKg: kgField("Plate waste"),
+    postStapleKg: optionalKgField("Staple"),
+    postVegKg: optionalKgField("Vegetable"),
+    postProteinKg: optionalKgField("Protein"),
+    postOtherKg: optionalKgField("Other"),
+    inputKg: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().min(0).max(5000).optional()),
+    pathway: z.enum(PATHWAYS, { error: "Choose where the waste went." }),
+    enrolment: positiveInt("Enrolment"),
+    portions: positiveInt("Portions"),
+    notes: optionalText(500),
+    /** Set after the user confirms replacing an existing entry for that day. */
+    overwrite: formBoolean.optional(),
+  })
+  .refine((a) => a.auditDate <= todayInMalaysia(), {
+    error: "The audit date can't be in the future.",
+    path: ["auditDate"],
+  })
+  .refine(
+    (a) => (a.postStapleKg ?? 0) + (a.postVegKg ?? 0) + (a.postProteinKg ?? 0) + (a.postOtherKg ?? 0) <= a.postKg + 1e-9,
+    { error: "The plate-waste split adds up to more than the plate-waste total.", path: ["postStapleKg"] },
+  )
+  .transform((a) => ({
+    schoolId: a.schoolId,
+    auditDate: a.auditDate,
+    preG: toGrams(a.preKg),
+    postG: toGrams(a.postKg),
+    postStapleG: toGramsOrNull(a.postStapleKg),
+    postVegG: toGramsOrNull(a.postVegKg),
+    postProteinG: toGramsOrNull(a.postProteinKg),
+    postOtherG: toGramsOrNull(a.postOtherKg),
+    inputG: toGramsOrNull(a.inputKg),
+    pathway: a.pathway,
+    enrolment: a.enrolment,
+    portions: a.portions,
+    notes: a.notes ?? null,
+    overwrite: a.overwrite ?? false,
+  }));
+
+export type AuditInput = z.output<typeof AuditInput>;
