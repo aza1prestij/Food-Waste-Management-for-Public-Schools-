@@ -8,6 +8,12 @@ export const SCHOOL_LEVELS = ["primary", "secondary"] as const;
 export const ROLES = ["field", "coordinator", "lead"] as const;
 export const DIVERSION_METHODS = ["aerobic_compost", "bsfl", "other"] as const;
 
+/** Trim and lowercase before validating, so " A@B.MY " is accepted as "a@b.my". */
+const emailField = z.preprocess(
+  (v) => (typeof v === "string" ? v.trim().toLowerCase() : v),
+  z.email({ error: "Enter a valid email address." }),
+);
+
 const money = (label: string) =>
   z.preprocess(
     (v) => (v === "" ? undefined : v),
@@ -72,10 +78,7 @@ export type SchoolInput = z.output<typeof SchoolInput>;
 /** Invite a user (mockup 12). Leads may invite any role within their cohort. */
 export const InviteInput = z
   .object({
-    email: z
-      .email({ error: "Enter a valid email address." })
-      .trim()
-      .transform((e) => e.toLowerCase()),
+    email: emailField,
     role: z.enum(ROLES),
     schoolId: z.preprocess((v) => (v === "" ? undefined : v), uuid.optional()),
   })
@@ -86,10 +89,7 @@ export const InviteInput = z
 export type InviteInput = z.output<typeof InviteInput>;
 
 export const SignInInput = z.object({
-  email: z
-    .email({ error: "Enter a valid email address." })
-    .trim()
-    .transform((e) => e.toLowerCase()),
+  email: emailField,
 });
 
 /** Export request (mockup 10). */
