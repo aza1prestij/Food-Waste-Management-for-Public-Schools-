@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isAct672State } from "./act672";
 import { logWarnings, mondayOf, summarise, weeklyTrend, type AuditRecord } from "./audit";
-import { addDays, dateRange, isWeekday, operatingDays, weekendDays } from "./calendar";
+import { addDays, dateRange, isSchoolBreak, isWeekday, kpmGroup, operatingDays, weekendDays } from "./calendar";
 import { DEFAULT_CONSTANTS } from "./constants";
 import {
   annualiseSen,
@@ -181,6 +181,19 @@ describe("calendar and Act 672", () => {
     expect(dateRange("2026-11-30", "2026-12-02")).toEqual(["2026-11-30", "2026-12-01", "2026-12-02"]);
     expect(operatingDays("2026-11-27", "2026-12-01", "Selangor")).toEqual(["2026-11-27", "2026-11-30", "2026-12-01"]);
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+  it("skips KPM school breaks by state group", () => {
+    expect(kpmGroup("Selangor")).toBe("B");
+    expect(kpmGroup("Kelantan")).toBe("A");
+    expect(isSchoolBreak("2027-03-14", "Selangor")).toBe(true);
+    expect(isSchoolBreak("2027-03-14", "Kedah")).toBe(false);
+    expect(isSchoolBreak("2027-03-15", "Selangor")).toBe(false);
+    // 22 May – 6 Jun 2027 is the mid-year break for Kumpulan B
+    expect(operatingDays("2027-05-17", "2027-06-11", "Selangor")).toEqual([
+      "2027-05-17", "2027-05-18", "2027-05-19", "2027-05-20", "2027-05-21",
+      "2027-06-07", "2027-06-08", "2027-06-09", "2027-06-10", "2027-06-11",
+    ]);
+    expect(operatingDays("2026-12-07", "2027-01-08", "Selangor")[0]).toBe("2027-01-04");
   });
   it("flags Act 672 states", () => {
     expect(isAct672State("Johor")).toBe(true);
