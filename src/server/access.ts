@@ -29,11 +29,11 @@ export async function assertCanLogForSchool(session: Session, schoolId: string):
   return school;
 }
 
-/** Coordinators edit their own school's profile. */
+/** Coordinators edit their own school's profile; programme leads manage the cohort registry (ADR-017). */
 export async function assertCanEditSchool(session: Session, schoolId: string): Promise<School> {
   const school = await assertCanReadSchool(session, schoolId);
-  if (session.schoolRoles.get(schoolId) !== "coordinator") {
-    throw new AppError("forbidden", "Only the school's coordinator can edit its profile.");
+  if (session.role !== "lead" && session.schoolRoles.get(schoolId) !== "coordinator") {
+    throw new AppError("forbidden", "Only the school's coordinator or a programme lead can edit its profile.");
   }
   return school;
 }
@@ -66,7 +66,7 @@ export function schoolPermissions(session: Session, schoolId: string) {
   const role = session.schoolRoles.get(schoolId);
   return {
     canLog: !!role,
-    canEditProfile: role === "coordinator",
+    canEditProfile: session.role === "lead" || role === "coordinator",
     canExport: session.role === "lead" || role === "coordinator",
   };
 }

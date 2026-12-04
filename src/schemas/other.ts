@@ -65,24 +65,29 @@ export const DiversionInput = z
   }));
 export type DiversionInput = z.output<typeof DiversionInput>;
 
-/** School profile (mockup 08). */
-export const SchoolInput = z
-  .object({
-    schoolId: uuid,
-    name: z.string().trim().min(2, { error: "Enter the school name." }).max(120),
-    state: z.enum(MALAYSIAN_STATES, { error: "Choose a state." }),
-    district: z.string().trim().min(2, { error: "Enter the district." }).max(80),
-    level: z.enum(SCHOOL_LEVELS),
-    enrolment: positiveInt("Enrolment"),
-    avgDailyPortions: positiveInt("Average portions"),
-    recoverySetup: z.enum(RECOVERY_SETUPS),
-    baselineStart: z.preprocess((v) => (v === "" ? undefined : v), isoDate.optional()),
-    baselineEnd: z.preprocess((v) => (v === "" ? undefined : v), isoDate.optional()),
-  })
-  .refine((s) => !s.baselineStart || !s.baselineEnd || s.baselineEnd >= s.baselineStart, {
-    error: "The baseline end date is before the start date.",
-    path: ["baselineEnd"],
-  });
+/** School profile fields (mockup 08). */
+const SchoolFields = z.object({
+  name: z.string().trim().min(2, { error: "Enter the school name." }).max(120),
+  state: z.enum(MALAYSIAN_STATES, { error: "Choose a state." }),
+  district: z.string().trim().min(2, { error: "Enter the district." }).max(80),
+  level: z.enum(SCHOOL_LEVELS),
+  enrolment: positiveInt("Enrolment"),
+  avgDailyPortions: positiveInt("Average portions"),
+  recoverySetup: z.enum(RECOVERY_SETUPS),
+  baselineStart: z.preprocess((v) => (v === "" ? undefined : v), isoDate.optional()),
+  baselineEnd: z.preprocess((v) => (v === "" ? undefined : v), isoDate.optional()),
+});
+const baselineOrder = {
+  check: (s: { baselineStart?: string; baselineEnd?: string }) =>
+    !s.baselineStart || !s.baselineEnd || s.baselineEnd >= s.baselineStart,
+  params: { error: "The baseline end date is before the start date.", path: ["baselineEnd"] },
+};
+
+/** Edit an existing school. */
+export const SchoolInput = SchoolFields.extend({ schoolId: uuid }).refine(baselineOrder.check, baselineOrder.params);
+/** Add a school to the lead's cohort. */
+export const NewSchoolInput = SchoolFields.refine(baselineOrder.check, baselineOrder.params);
+export type NewSchoolInput = z.output<typeof NewSchoolInput>;
 export type SchoolInput = z.output<typeof SchoolInput>;
 
 /** Invite a user (mockup 12). Leads may invite any role within their cohort. */

@@ -5,7 +5,7 @@ import { isDiverted, summarise, totalOf } from "@/domain/audit";
 import { isAct672State } from "@/domain/act672";
 import { CONSTANTS_VERSION, DEFAULT_CONSTANTS } from "@/domain/constants";
 import { fwiIndex } from "@/domain/kpi";
-import type { DiversionInput, InviteInput, SchoolInput } from "@/schemas/other";
+import type { DiversionInput, InviteInput, NewSchoolInput, SchoolInput } from "@/schemas/other";
 import {
   assertCanEditSchool,
   assertCanExportSchool,
@@ -63,6 +63,37 @@ export async function divertedFromAudits(session: Session, schoolId: string, fro
   await assertCanReadSchool(session, schoolId);
   const rows = await auditsForSchools([schoolId], from, to);
   return rows.filter((r) => isDiverted(r.pathway)).reduce((a, r) => a + totalOf(r), 0);
+}
+
+// ---------- School registry ----------
+
+/** Programme leads add schools to their own cohort (ADR-017). */
+export async function createSchool(session: Session, input: NewSchoolInput): Promise<string> {
+  assertLead(session);
+  const values = {
+    cohortId: session.cohortId,
+    name: input.name,
+    state: input.state,
+    district: input.district,
+    act672: isAct672State(input.state),
+    level: input.level,
+    enrolment: input.enrolment,
+    avgDailyPortions: input.avgDailyPortions,
+    recoverySetup: input.recoverySetup,
+    baselineStart: input.baselineStart ?? null,
+    baselineEnd: input.baselineEnd ?? null,
+  };
+  return db.transaction(async (tx) => {
+    const [row] = await tx.insert(schema.schools).values(values).returning({ id: schema.schools.id });
+    await tx.insert(schema.auditEvents).values({
+      actor: session.email,
+      entity: "school",
+      entityId: row!.id,
+      action: "create",
+      after: values,
+    });
+    return row!.id;
+  });
 }
 
 // ---------- School profile ----------

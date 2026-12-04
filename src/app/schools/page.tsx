@@ -11,7 +11,14 @@ export default async function SchoolsPage() {
   const schools = await listVisibleSchools(session);
   return (
     <DesktopShell active="schools" isLead={session.role === "lead"}>
-      <h1 className="font-display text-3xl font-semibold">Schools</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-semibold">Schools</h1>
+        {session.role === "lead" && (
+          <Link href="/schools/new" className="btn-sm">
+            Add school
+          </Link>
+        )}
+      </div>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {schools.map((s) => (
           <li key={s.id}>
@@ -24,7 +31,13 @@ export default async function SchoolsPage() {
           </li>
         ))}
       </ul>
-      {schools.length === 0 && <p className="hint mt-6">No schools are assigned to you yet.</p>}
+      {schools.length === 0 && (
+        <p className="hint mt-6">
+          {session.role === "lead"
+            ? "No schools yet. Add the pilot schools, then invite each school's coordinator and canteen operator from Users."
+            : "No schools are assigned to you yet."}
+        </p>
+      )}
     </DesktopShell>
   );
 }

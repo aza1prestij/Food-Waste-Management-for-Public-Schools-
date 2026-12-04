@@ -4,14 +4,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { AuditInput } from "@/schemas/audit";
-import { DiversionInput, InviteInput, SchoolInput, SignInInput } from "@/schemas/other";
+import { DiversionInput, InviteInput, NewSchoolInput, SchoolInput, SignInInput } from "@/schemas/other";
 import { uuid } from "@/schemas/common";
 import { assertCanReadSchool } from "./access";
 import { requireSession, SCHOOL_COOKIE } from "./auth";
 import { failure, invalid, log, type ActionResult } from "./errors";
 import { authConfigured, neonAuth } from "./neon-auth";
 import { auditVersion, logAudit, type AuditRow } from "./services/audits";
-import { inviteMember, isInvited, logDiversion, setMemberStatus, updateSchool } from "./services/other";
+import { createSchool, inviteMember, isInvited, logDiversion, setMemberStatus, updateSchool } from "./services/other";
 
 const form = (fd: FormData) => Object.fromEntries(fd.entries());
 
@@ -132,6 +132,20 @@ export async function saveSchool(_prev: ActionResult | null, fd: FormData): Prom
   }
   revalidatePath("/", "layout");
   redirect(`/schools/${parsed.data.schoolId}?saved=1`);
+}
+
+export async function addSchool(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const session = await requireSession();
+  const parsed = NewSchoolInput.safeParse(form(fd));
+  if (!parsed.success) return invalid(parsed.error);
+  let id: string;
+  try {
+    id = await createSchool(session, parsed.data);
+  } catch (err) {
+    return failure("addSchool", err);
+  }
+  revalidatePath("/", "layout");
+  redirect(`/schools/${id}?saved=1`);
 }
 
 // ---------- Users ----------

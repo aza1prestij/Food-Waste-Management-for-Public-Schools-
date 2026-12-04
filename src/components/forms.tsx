@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { isAct672State, MALAYSIAN_STATES } from "@/domain/act672";
 import { authClient } from "@/lib/auth-client";
-import { checkInvited, invite, saveSchool } from "@/server/actions";
+import { addSchool, checkInvited, invite, saveSchool } from "@/server/actions";
 import type { ActionResult } from "@/server/errors";
 
 function Field({
@@ -74,6 +74,7 @@ export function SignInForm({ initialError }: { initialError?: string }) {
 // ---------- School profile (mockup 08) ----------
 
 export interface ProfileDefaults {
+  /** Empty for a new school. */
   schoolId: string;
   name: string;
   state: string;
@@ -90,12 +91,13 @@ export interface ProfileDefaults {
 }
 
 export function ProfileForm({ d }: { d: ProfileDefaults }) {
-  const [state, action, pending] = useActionState<ActionResult | null, FormData>(saveSchool, null);
+  const isNew = !d.schoolId;
+  const [state, action, pending] = useActionState<ActionResult | null, FormData>(isNew ? addSchool : saveSchool, null);
   const [st, setSt] = useState(d.state);
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
-      <input type="hidden" name="schoolId" value={d.schoolId} />
+      {!isNew && <input type="hidden" name="schoolId" value={d.schoolId} />}
       {state && !state.ok && (
         <div className="alert-bad" role="alert">
           {state.message}
@@ -145,10 +147,10 @@ export function ProfileForm({ d }: { d: ProfileDefaults }) {
       <section className="card grid gap-4 sm:grid-cols-2">
         <h2 className="text-[15px] font-semibold sm:col-span-2">Daily defaults</h2>
         <Field id="enrolment" label="Enrolment (pupils)" error={fe?.enrolment}>
-          <input id="enrolment" name="enrolment" inputMode="numeric" defaultValue={d.enrolment} className="input" />
+          <input id="enrolment" name="enrolment" inputMode="numeric" defaultValue={d.enrolment || ""} className="input" />
         </Field>
         <Field id="avgDailyPortions" label="Average meal portions / day" error={fe?.avgDailyPortions}>
-          <input id="avgDailyPortions" name="avgDailyPortions" inputMode="numeric" defaultValue={d.avgDailyPortions} className="input" />
+          <input id="avgDailyPortions" name="avgDailyPortions" inputMode="numeric" defaultValue={d.avgDailyPortions || ""} className="input" />
         </Field>
         <Field id="recoverySetup" label="Food waste recovery">
           <select id="recoverySetup" name="recoverySetup" defaultValue={d.recoverySetup} className="input">
@@ -173,17 +175,19 @@ export function ProfileForm({ d }: { d: ProfileDefaults }) {
         <Field id="baselineEnd" label="End" error={fe?.baselineEnd}>
           <input id="baselineEnd" name="baselineEnd" type="date" defaultValue={d.baselineEnd} className="input" />
         </Field>
-        <p className="text-sm text-muted-2 sm:col-span-2">
-          {d.baselineDays} of {d.minDays} days logged in this period
-        </p>
+        {!isNew && (
+          <p className="text-sm text-muted-2 sm:col-span-2">
+            {d.baselineDays} of {d.minDays} days logged in this period
+          </p>
+        )}
       </section>
 
       <div className="flex justify-end gap-2">
-        <Link href={`/schools/${d.schoolId}`} className="btn-secondary">
+        <Link href={isNew ? "/schools" : `/schools/${d.schoolId}`} className="btn-secondary">
           Cancel
         </Link>
         <button className="btn" disabled={pending}>
-          {pending ? "Saving…" : "Save changes"}
+          {pending ? "Saving…" : isNew ? "Add school" : "Save changes"}
         </button>
       </div>
     </form>

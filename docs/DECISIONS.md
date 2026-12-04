@@ -19,6 +19,7 @@ Status as of 4 Dec 2026, when the first real build was made. "Accepted" means th
 | ADR-013 | Cohort per-capita = Σ grams ÷ Σ enrolment-days (not an average of school averages) | Accepted | `summarise()` |
 | ADR-014 | "Expected school days" = weekdays for the school's state (Fri–Sat weekend in Kedah, Kelantan, Terengganu). Public and school holidays are not modelled yet, so completeness is a lower bound | Accepted (new) | `src/domain/calendar.ts` |
 | ADR-015 | "This term" = from the cohort start date to today until real term dates are added | Accepted (new) | `resolvePeriod()` |
+| ADR-017 | Programme leads add schools to their cohort and can edit any school profile in it (someone has to own the registry); coordinators edit only their own school | Accepted (new) | `createSchool()`, `assertCanEditSchool()` |
 | ADR-016 | No chart library: weekly trend is plain SVG to keep pages light | Accepted (new) | `src/components/trend-chart.tsx` |
 
 ## Still open

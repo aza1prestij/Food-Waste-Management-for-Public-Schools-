@@ -37,7 +37,7 @@ Branch → PR → Vercel Preview → smoke test (PLAYBOOK §7) → different-mod
 4. At a quiet hour, run `ALLOW_PROD_MIGRATE=1 npm run db:migrate` against production.
 5. Keep the pre-migrate branch for 1–2 days, then delete it.
 
-Never seed production. The seed script refuses when `VERCEL_ENV=production`.
+Never seed production. To start a real cohort, run `npm run db:bootstrap` (see the comment in `src/db/bootstrap.ts`); the lead then adds schools under Schools → Add school and invites people under Users. The seed script refuses when `VERCEL_ENV=production`.
 
 ## Backups
 
