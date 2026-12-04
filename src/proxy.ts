@@ -12,7 +12,7 @@ export default async function proxy(request: NextRequest) {
   if (devBypass || !authConfigured()) return NextResponse.next();
   authMiddleware ??= neonAuth().middleware({
     loginUrl: "/sign-in",
-    publicRoutes: ["/sign-in", "/sop", "/auth/callback"],
+    publicRoutes: ["/sign-in", "/sop", "/auth/callback", "/api/auth"],
   }) as (req: NextRequest) => Promise<Response>;
   return authMiddleware(request);
 }
