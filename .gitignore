@@ -1,0 +1,10 @@
+# Local environment files: never commit real connection strings or keys
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+!.env.example
+
+node_modules/
+.vercel/
