@@ -23,6 +23,7 @@ Status as of 4 Dec 2026, when the first real build was made. "Accepted" means th
 | ADR-016 | No chart library: weekly trend is plain SVG to keep pages light | Accepted (new) | `src/components/trend-chart.tsx` |
 
 | ADR-018 | Act 672 status is per school: defaults from the state, can be overridden. Selangor is adopting the Act council by council (Cabinet approval Jul 2026) | Accepted (new) | `SchoolFields.act672`, `act672.ts` |
+| ADR-020 | "Expected school days" exclude the KPM 2027 term breaks for the school's group (A: Kedah, Kelantan, Terengganu; B: others). Dates from the KPM circular of 2 Oct 2026, as reported by multiple sites | Accepted (new) | `SCHOOL_BREAKS` in `calendar.ts` |
 | ADR-019 | Pilot cohort starts with the 2027 school session (4 Jan 2027, KPM calendar) | Accepted (new) | production cohort |
 
 ## Still open
@@ -30,5 +31,5 @@ Status as of 4 Dec 2026, when the first real build was made. "Accepted" means th
 1. SWCorp's food-waste segregation categories for the SOP page.
 2. Serving sizes: the SOP points to the KKM–KPM healthy-canteen guide; no figures are hard-coded.
 3. Bahasa Melayu UI: strings are not yet behind a `t()` helper.
-4. School holidays: 2027 term breaks are not yet excluded from "expected days".
+4. Public and festival holidays (federal and state) are not yet excluded from "expected days"; KPM term breaks are (ADR-020).
 5. Production email provider for Neon Auth (the shared sender is for development only).

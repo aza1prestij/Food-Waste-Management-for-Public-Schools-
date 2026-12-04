@@ -24,6 +24,6 @@ Laptop: school dashboard, school profile, cohort dashboard, export (CSV/JSON), u
 
 See `docs/RUNBOOK.md`. In short: Node 22, `npm install`, fill `.env.local` from `.env.example` with **dev** branch values, `npm run db:migrate && npm run db:seed`, `npm run dev`.
 
-Stack: Next.js 16, TypeScript (strict), Tailwind 4, Drizzle + Neon Postgres, Neon Auth (Managed Better Auth), Zod 4, Vitest. Hosted on Vercel (`sin1`) with Neon in Singapore.
+Stack: Next.js 16, TypeScript (strict), Tailwind 4, Drizzle + Neon Postgres, Neon Auth (Managed Better Auth), Zod 4, Vitest. Hosted on Vercel (`sin1`) with Neon in Singapore. Live at https://sisa-kantin.vercel.app (also https://sisa-kantin-mockups.vercel.app).
 
 All schools, people and numbers in the seed are demo data.
