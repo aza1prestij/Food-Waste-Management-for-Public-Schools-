@@ -1,6 +1,6 @@
 "use server";
 // Server actions. Each follows ARCHITECTURE.md §8.2: session → Zod parse → access check → service.
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { AuditInput } from "@/schemas/audit";
@@ -15,34 +15,24 @@ import { inviteMember, isInvited, logDiversion, setMemberStatus, updateSchool } 
 
 const form = (fd: FormData) => Object.fromEntries(fd.entries());
 
-async function appOrigin(): Promise<string> {
-  if (process.env.APP_BASE_URL) return process.env.APP_BASE_URL.replace(/\/$/, "");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
-
 // ---------- Sign in / out ----------
 
-export async function sendSignInLink(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+/**
+ * Step 1 of sign-in: is this email invited? The browser then asks Neon Auth for the magic link
+ * (step 2, components/forms.tsx). Access is decided by memberships, not by having an auth account.
+ */
+export async function checkInvited(_prev: ActionResult<string> | null, fd: FormData): Promise<ActionResult<string>> {
   const parsed = SignInInput.safeParse(form(fd));
   if (!parsed.success) return invalid(parsed.error);
-  const { email } = parsed.data;
-  const sent: ActionResult = { ok: true, data: undefined };
   try {
-    // Same answer whether or not the email is invited, so addresses can't be probed.
-    if (!(await isInvited(email))) {
-      log("sign_in_not_invited", { emailDomain: email.split("@")[1] });
-      return sent;
+    if (!(await isInvited(parsed.data.email))) {
+      return { ok: false, message: "That email isn't invited to the pilot yet. Ask your PPD programme lead to add you." };
     }
     if (!authConfigured()) return { ok: false, message: "Sign-in isn't set up on this server yet." };
-    const { error } = await neonAuth().signIn.magicLink({ email, callbackURL: `${await appOrigin()}/` });
-    if (error) throw new Error(error.message ?? "magic link failed");
-    return sent;
+    return { ok: true, data: parsed.data.email };
   } catch (err) {
-    console.error(JSON.stringify({ level: "error", where: "sendSignInLink", error: String(err) }));
-    return { ok: false, message: "We couldn't send the link. Try again in a moment." };
+    console.error(JSON.stringify({ level: "error", where: "checkInvited", error: String(err) }));
+    return { ok: false, message: "We couldn't check that email. Try again in a moment." };
   }
 }
 
@@ -134,22 +124,10 @@ export async function invite(_prev: ActionResult<string> | null, fd: FormData): 
   } catch (err) {
     return failure("invite", err);
   }
-  // The first sign-in link doubles as the invitation email.
-  let emailed = false;
-  if (authConfigured()) {
-    try {
-      const { error } = await neonAuth().signIn.magicLink({ email: parsed.data.email, callbackURL: `${await appOrigin()}/` });
-      emailed = !error;
-    } catch (err) {
-      console.error(JSON.stringify({ level: "error", where: "invite.magicLink", error: String(err) }));
-    }
-  }
   revalidatePath("/admin/users");
   return {
     ok: true,
-    data: emailed
-      ? `Invited ${parsed.data.email}. They've been emailed a sign-in link.`
-      : `Invited ${parsed.data.email}. Ask them to sign in with that email.`,
+    data: `Invited ${parsed.data.email}. Tell them to sign in at this site with that email; they'll get a link.`,
   };
 }
 

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { isAct672State, MALAYSIAN_STATES } from "@/domain/act672";
-import { invite, saveSchool, sendSignInLink } from "@/server/actions";
+import { authClient } from "@/lib/auth-client";
+import { checkInvited, invite, saveSchool } from "@/server/actions";
 import type { ActionResult } from "@/server/errors";
 
 function Field({
@@ -31,16 +32,30 @@ function Field({
 // ---------- Sign in (mockup 01) ----------
 
 export function SignInForm({ initialError }: { initialError?: string }) {
-  const [state, action, pending] = useActionState<ActionResult | null, FormData>(sendSignInLink, null);
-  if (state?.ok) {
+  const [sent, setSent] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const [state, action, pending] = useActionState<ActionResult<string> | null, FormData>(async (prev, fd) => {
+    setLinkError(null);
+    const res = await checkInvited(prev, fd);
+    if (res.ok) {
+      try {
+        await authClient.signIn.magicLink({ email: res.data, callbackURL: "/" });
+        setSent(true);
+      } catch (err) {
+        console.error(err);
+        setLinkError("We couldn't send the link. Try again in a moment.");
+      }
+    }
+    return res;
+  }, null);
+  if (sent) {
     return (
       <div className="alert-ok" role="status">
-        <strong>Check your email.</strong> If this address is invited, a sign-in link is on its way. Open it on this
-        phone; it expires in 15 minutes.
+        <strong>Link sent.</strong> Open it on this phone. It expires in 15 minutes.
       </div>
     );
   }
-  const err = state && !state.ok ? (state.fieldErrors?.email ?? state.message) : initialError;
+  const err = linkError ?? (state && !state.ok ? (state.fieldErrors?.email ?? state.message) : initialError);
   return (
     <form action={action} className="flex flex-col gap-2.5" noValidate>
       <label htmlFor="email" className="label">
