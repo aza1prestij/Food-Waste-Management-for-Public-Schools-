@@ -338,6 +338,19 @@ export function LogForm({ d }: { d: LogDefaults }) {
           ))}
         </div>
         {fe?.pathway && <p className="field-error">{fe.pathway}</p>}
+        <details className="mt-2 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">Which one should I choose?</summary>
+          <ul className="flex flex-col gap-1.5 text-muted-2">
+            <li><strong>Landfill bin:</strong> it went out with the normal rubbish.</li>
+            <li><strong>Aerobic compost:</strong> it went into a compost bin or composting machine.</li>
+            <li><strong>BSFL:</strong> it was fed to black soldier fly larvae.</li>
+            <li><strong>Other:</strong> anything else, or you don&apos;t know.</li>
+          </ul>
+          {/* New tab, so weights already typed here are not lost. */}
+          <a href="/sop/recovery" target="_blank" className="mt-2 inline-flex min-h-11 items-center font-semibold">
+            How to start composting or BSFL (opens a new tab)
+          </a>
+        </details>
       </fieldset>
 
       <div>

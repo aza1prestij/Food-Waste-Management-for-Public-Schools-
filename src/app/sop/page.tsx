@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PhoneShell } from "@/components/shells";
 import { ACT_672_STATES } from "@/domain/act672";
 import { getSession } from "@/server/auth";
@@ -39,6 +40,16 @@ export default async function SopPage() {
           ))}
         </ol>
       </section>
+
+      <Link href="/sop/recovery" className="card flex min-h-11 items-center gap-3 text-ink no-underline">
+        <span className="flex-1">
+          <span className="block text-[15px] font-semibold">After weighing: compost or BSFL?</span>
+          <span className="block text-sm text-muted-2">Find what fits your school and how to start</span>
+        </span>
+        <span aria-hidden className="text-xl text-muted">
+          ›
+        </span>
+      </Link>
 
       <section className="card">
         <h2 className="text-[15px] font-semibold">Two streams, never mixed</h2>

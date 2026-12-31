@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DiversionForm } from "@/components/diversion-form";
 import { PhoneShell } from "@/components/shells";
@@ -27,6 +28,9 @@ export default async function DiversionPage({ searchParams }: PageProps<"/divers
   return (
     <PhoneShell title="Compost & diversion" subtitle={`${school.name} · ${SETUP[school.recoverySetup]}`} tab="compost">
       {param(sp.saved) && <div className="alert-ok">Period saved.</div>}
+      <Link href="/sop/recovery?from=compost" className="text-sm font-semibold">
+        New to this? Compost or BSFL: how to choose and start ›
+      </Link>
       {perms.canLog ? (
         <DiversionForm
           d={{

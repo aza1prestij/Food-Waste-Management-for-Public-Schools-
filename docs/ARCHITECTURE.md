@@ -294,6 +294,7 @@ return services.logAudit(session, input);             // only now touch the DB
 | `/dashboard` | lead | Cohort view: KPIs, FWI index, school comparison |
 | `/export` | coordinator (own), lead | CSV/JSON download |
 | `/sop` | all | Weighing protocol, stream separation, Act 672 categories |
+| `/sop/recovery` | all | "Compost or BSFL?": how to choose and start, with sources |
 | `/admin/users` | lead | Invite and assign |
 
 ### 9.1 Log an audit (the critical path)
