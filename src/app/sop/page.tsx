@@ -15,7 +15,7 @@ const STEPS: [string, string][] = [
   ["Log the three weights", "in kg before emptying. The app works out the avoidable waste for you."],
 ];
 
-// Worked example: 4.6 + 5.1 = 9.7 kg in all, 4.3 + 1.4 = 5.7 kg in the tubs, 4.0 kg avoidable.
+// Worked example: 4.6 + 5.1 = 9.7 kg in all, 3.5 + 1.2 = 4.7 kg in the tubs, 5.0 kg avoidable.
 const EXAMPLES: { bin: string; from: string; food: string; tub: string }[] = [
   { bin: "Kitchen bin", from: "Pre-consumer: before serving", food: "Unserved rice, spoiled vegetables", tub: "Onion skins, eggshells, fish bones" },
   { bin: "Plate bin", from: "Post-consumer: after eating", food: "Leftover rice, vegetables, chicken", tub: "Chicken bones, banana skins" },
@@ -46,8 +46,7 @@ export default async function SopPage() {
           ))}
         </ol>
         <p className="mt-3 text-sm text-muted-2">
-          Use the small tubs every day in the 10-day baseline, then one day a week. On other days, put everything in the
-          bins and skip step 6.
+          Do all seven steps every day. If there were no peels, bones or shells, enter 0.
         </p>
       </section>
 
@@ -102,10 +101,13 @@ export default async function SopPage() {
           <dd className="text-right">+ 5.1 kg</dd>
           <dt className="border-t border-line pt-1.5 font-semibold">Total food waste</dt>
           <dd className="border-t border-line pt-1.5 text-right font-semibold">9.7 kg</dd>
-          <dt>The two tubs (unavoidable waste)</dt>
-          <dd className="text-right">− 5.7 kg</dd>
+          <dt>
+            The two tubs (unavoidable waste)
+            <span className="block font-sans text-xs font-normal text-muted-2">Kitchen tub 3.5 + plate tub 1.2</span>
+          </dt>
+          <dd className="text-right">− 4.7 kg</dd>
           <dt className="border-t border-line pt-1.5 font-semibold">Avoidable waste</dt>
-          <dd className="border-t border-line pt-1.5 text-right font-semibold">4.0 kg</dd>
+          <dd className="border-t border-line pt-1.5 text-right font-semibold">5.0 kg</dd>
         </dl>
         <p className="mt-3 text-xs text-muted">
           Example numbers. Weighing pre-consumer (kitchen) and post-consumer (plate) waste, then splitting out what could have been eaten, follows the

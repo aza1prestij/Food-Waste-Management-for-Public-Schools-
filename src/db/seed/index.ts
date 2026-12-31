@@ -121,8 +121,8 @@ async function main() {
             postVegG: hasSplit ? veg : null,
             postProteinG: hasSplit ? protein : null,
             postOtherG: hasSplit ? postG - staple - veg - protein : null,
-            // First ten days, then Fridays: 41% avoidable, the Hulu Selangor share (41.4 of 101.3 kg).
-            avoidableG: d < 10 || new Date(`${auditDate}T00:00:00Z`).getUTCDay() === 5 ? Math.round(totalG * 0.41) : null,
+            // Weighed every day (ADR-024): 41% avoidable, the Hulu Selangor share (41.4 of 101.3 kg).
+            avoidableG: Math.round(totalG * 0.41),
             inputG: rand() < 0.4 ? Math.round(totalG / (0.174 * jitter(0.1))) : null,
             pathway: diverts ? (recovery === "bsfl" ? ("bsfl" as const) : ("aerobic_compost" as const)) : ("landfill" as const),
             enrolmentSnapshot: enrolment,

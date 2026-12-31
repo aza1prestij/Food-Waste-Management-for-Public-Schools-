@@ -13,6 +13,7 @@ const base = {
   pathway: "landfill",
   enrolment: "830",
   portions: "1583",
+  tubsKg: "5.7",
 };
 
 describe("AuditInput", () => {
@@ -27,7 +28,6 @@ describe("AuditInput", () => {
   });
   it("works out avoidable waste from the peels, bones and shells tubs", () => {
     // Kitchen 4.6 + plate 5.1 = 9.7 kg in the base form.
-    expect(AuditInput.parse({ ...base, tubsKg: "" }).avoidableG).toBeNull();
     expect(AuditInput.parse({ ...base, tubsKg: "5.7" }).avoidableG).toBe(4000);
     expect(AuditInput.parse({ ...base, tubsKg: "0" }).avoidableG).toBe(9700);
     expect(AuditInput.parse({ ...base, tubsKg: "9.7" }).avoidableG).toBe(0);
@@ -35,6 +35,12 @@ describe("AuditInput", () => {
     expect(r.error?.issues[0]?.path).toEqual(["tubsKg"]);
     expect(AuditInput.parse({ ...base, preKg: "400", postKg: "400", tubsKg: "600" }).avoidableG).toBe(200000);
     expect(AuditInput.safeParse({ ...base, tubsKg: "-1" }).success).toBe(false);
+  });
+  it("needs the peels, bones and shells weight every day, except on entries saved without it", () => {
+    const r = AuditInput.safeParse({ ...base, tubsKg: "" });
+    expect(r.error?.issues[0]?.path).toEqual(["tubsKg"]);
+    expect(AuditInput.safeParse({ ...base, tubsKg: "", tubsNotWeighed: "false" }).success).toBe(false);
+    expect(AuditInput.parse({ ...base, tubsKg: "", tubsNotWeighed: "true" }).avoidableG).toBeNull();
   });
   it("rejects negative kg", () => {
     expect(AuditInput.safeParse({ ...base, preKg: "-1" }).success).toBe(false);
