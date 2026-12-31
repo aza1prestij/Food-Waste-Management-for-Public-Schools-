@@ -9,16 +9,16 @@ const STEPS: [string, string][] = [
   ["Set out two bins:", "one for the kitchen, one for plates. No packaging. Strain off soup and drinks."],
   ["Put a small tub beside each bin.", "Peels, bones and shells go in the tub. All other food goes in the bin."],
   ["Zero the scale", "with the empty bin and tub on it."],
-  ["Weigh the kitchen bin with its tub", "once the last meal is served. This is kitchen waste."],
-  ["Weigh the plate bin with its tub", "after the final break. This is plate waste."],
+  ["Weigh the kitchen bin with its tub", "once the last meal is served. This is pre-consumer (kitchen) waste."],
+  ["Weigh the plate bin with its tub", "after the final break. This is post-consumer (plate) waste."],
   ["Weigh the two tubs on their own.", "Zero the scale with two empty tubs first. This is peels, bones and shells."],
   ["Log the three weights", "in kg before emptying. The app works out the avoidable waste for you."],
 ];
 
 // Worked example: 4.6 + 5.1 = 9.7 kg in all, 4.3 + 1.4 = 5.7 kg in the tubs, 4.0 kg avoidable.
 const EXAMPLES: { bin: string; from: string; food: string; tub: string }[] = [
-  { bin: "Kitchen bin", from: "never reached a pupil", food: "Unserved rice, spoiled vegetables", tub: "Onion skins, eggshells, fish bones" },
-  { bin: "Plate bin", from: "left after eating", food: "Leftover rice, vegetables, chicken", tub: "Chicken bones, banana skins" },
+  { bin: "Kitchen bin", from: "Pre-consumer: before serving", food: "Unserved rice, spoiled vegetables", tub: "Onion skins, eggshells, fish bones" },
+  { bin: "Plate bin", from: "Post-consumer: after eating", food: "Leftover rice, vegetables, chicken", tub: "Chicken bones, banana skins" },
 ];
 
 // The weighing protocol is public so people can read it before they are invited.
@@ -87,7 +87,7 @@ export default async function SopPage() {
           </tbody>
         </table>
         <p className="mt-3 text-sm text-muted-2">
-          <strong>So plate waste is not the same as avoidable waste.</strong> Plate waste says where it came from. It
+          <strong>So post-consumer (plate) waste is not the same as avoidable waste.</strong> Plate waste says where it came from. It
           holds both: the leftover rice is avoidable, the chicken bone is not. Spoiled food is avoidable too, because it
           could have been eaten earlier.
         </p>
@@ -108,7 +108,7 @@ export default async function SopPage() {
           <dd className="border-t border-line pt-1.5 text-right font-semibold">4.0 kg</dd>
         </dl>
         <p className="mt-3 text-xs text-muted">
-          Example numbers. Weighing kitchen and plate waste, then splitting out what could have been eaten, follows the
+          Example numbers. Weighing pre-consumer (kitchen) and post-consumer (plate) waste, then splitting out what could have been eaten, follows the
           study of ten Hulu Selangor school canteens (Kasavan et al., 2021). The small tubs are our practical suggestion.
         </p>
       </section>

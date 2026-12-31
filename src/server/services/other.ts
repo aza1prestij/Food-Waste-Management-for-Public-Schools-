@@ -198,7 +198,7 @@ export async function buildExport(
 
   const rows = schools.map((s): ExportRow => {
     const sm = summarise(audits.filter((a) => a.schoolId === s.id).map(toRecord));
-    const notes: string[] = ["Direct weighing of kitchen (pre-consumer) and plate (post-consumer) waste. Avoidable and unavoidable follow the SWCorp 2022 waste composition categories."];
+    const notes: string[] = ["Direct weighing of pre-consumer (kitchen) and post-consumer (plate) waste. Avoidable and unavoidable follow the SWCorp 2022 waste composition categories."];
     if (sm.operatingDays < c.ownBaselineMinDays) notes.push(`Fewer than ${c.ownBaselineMinDays} audit days.`);
     notes.push(
       sm.avoidableDays

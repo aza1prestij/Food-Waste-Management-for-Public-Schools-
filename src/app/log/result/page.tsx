@@ -78,10 +78,12 @@ export default async function ResultPage({ searchParams }: PageProps<"/log/resul
         </div>
         <div className="mt-1.5 flex justify-between text-xs text-muted-2">
           <span>
-            Kitchen {fmtKgFromG(audit.preG)} kg · {fmtPct(s.preShare, 0)}
+            Pre-consumer (kitchen)<br />
+            {fmtKgFromG(audit.preG)} kg · {fmtPct(s.preShare, 0)}
           </span>
-          <span>
-            Plate {fmtKgFromG(audit.postG)} kg · {fmtPct(s.preShare === null ? null : 1 - s.preShare, 0)}
+          <span className="text-right">
+            Post-consumer (plate)<br />
+            {fmtKgFromG(audit.postG)} kg · {fmtPct(s.preShare === null ? null : 1 - s.preShare, 0)}
           </span>
         </div>
         <p className="mt-3 text-[13px] text-muted-2">

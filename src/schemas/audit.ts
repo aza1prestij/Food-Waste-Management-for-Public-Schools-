@@ -19,8 +19,8 @@ export const AuditInput = z
   .object({
     schoolId: uuid,
     auditDate: isoDate,
-    preKg: kgField("Kitchen waste"),
-    postKg: kgField("Plate waste"),
+    preKg: kgField("Pre-consumer (kitchen) waste"),
+    postKg: kgField("Post-consumer (plate) waste"),
     postStapleKg: optionalKgField("Staple"),
     postVegKg: optionalKgField("Vegetable"),
     postProteinKg: optionalKgField("Protein"),
@@ -43,10 +43,10 @@ export const AuditInput = z
   })
   .refine(
     (a) => (a.postStapleKg ?? 0) + (a.postVegKg ?? 0) + (a.postProteinKg ?? 0) + (a.postOtherKg ?? 0) <= a.postKg + 1e-9,
-    { error: "The plate-waste split adds up to more than the plate-waste total.", path: ["postStapleKg"] },
+    { error: "The split by type adds up to more than the post-consumer (plate) waste.", path: ["postStapleKg"] },
   )
   .refine((a) => toGrams(a.tubsKg ?? 0) <= toGrams(a.preKg) + toGrams(a.postKg), {
-    error: "Peels, bones and shells can't be more than kitchen and plate waste together.",
+    error: "Peels, bones and shells can't be more than pre-consumer and post-consumer waste together.",
     path: ["tubsKg"],
   })
   .transform((a) => ({

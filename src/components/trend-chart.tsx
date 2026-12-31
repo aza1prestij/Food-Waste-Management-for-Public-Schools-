@@ -37,12 +37,12 @@ export function TrendChart({ weeks, baseline }: { weeks: WeekPoint[]; baseline: 
           Baseline {fmtNumber(baseline)}
         </text>
       </svg>
-      <figcaption className="mt-2 flex gap-4 text-xs text-muted-2">
+      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-2">
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-sm bg-brand" /> Kitchen
+          <span className="size-3 rounded-sm bg-brand" /> Pre-consumer (kitchen)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-3 rounded-sm bg-[#7FB89A]" /> Plate
+          <span className="size-3 rounded-sm bg-[#7FB89A]" /> Post-consumer (plate)
         </span>
       </figcaption>
     </figure>

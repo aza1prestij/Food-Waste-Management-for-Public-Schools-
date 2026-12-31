@@ -33,7 +33,7 @@ const OPTIONS: Option[] = [
   },
   {
     key: "bokashi",
-    when: "Plate waste and cooked food, small amounts",
+    when: "Post-consumer (plate) waste and cooked food, small amounts",
     name: "Bokashi bin",
     what: "Cooked food, meat and dairy ferment in a sealed bin with bokashi bran, then finish breaking down in soil. Allow about 5 to 6 weeks after the bin is full.",
     steps: [

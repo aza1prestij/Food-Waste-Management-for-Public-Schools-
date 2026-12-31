@@ -120,7 +120,7 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
             )}
           </section>
           <section className="card">
-            <h2 className="text-[15px] font-semibold">Plate waste by type</h2>
+            <h2 className="text-[15px] font-semibold">Post-consumer (plate) waste by type</h2>
             {s.composition ? (
               <>
                 <ul className="mt-3 flex flex-col gap-2 text-sm">
@@ -142,7 +142,7 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
                 </p>
               </>
             ) : (
-              <p className="hint mt-2">No days with a plate-waste split yet.</p>
+              <p className="hint mt-2">No days with this split yet.</p>
             )}
           </section>
         </div>

@@ -255,7 +255,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
       <KgInput
         id="preKg"
         big
-        label="Kitchen waste"
+        label="Pre-consumer (kitchen) waste"
         value={pre}
         onChange={(v) => {
           setPre(v);
@@ -267,7 +267,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
       <KgInput
         id="postKg"
         big
-        label="Plate waste"
+        label="Post-consumer (plate) waste"
         value={post}
         onChange={(v) => {
           setPost(v);
@@ -279,7 +279,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
 
       {split ? (
         <fieldset className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-white p-3">
-          <legend className="px-1 text-[13px] font-semibold">Plate waste by type (optional)</legend>
+          <legend className="px-1 text-[13px] font-semibold">Post-consumer (plate) waste by type (optional)</legend>
           <KgInput id="postStapleKg" label="Staple (rice)" value={staple} onChange={setStaple} error={fe?.postStapleKg} />
           <KgInput id="postVegKg" label="Vegetable" value={veg} onChange={setVeg} error={fe?.postVegKg} />
           <KgInput id="postProteinKg" label="Protein" value={protein} onChange={setProtein} error={fe?.postProteinKg} />
@@ -303,7 +303,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           onChange={setTubs}
           error={
             tubsTooHeavy
-              ? "Peels, bones and shells can't be more than kitchen and plate waste together."
+              ? "Peels, bones and shells can't be more than pre-consumer and post-consumer waste together."
               : avoidableG === null || tubsN < 0
                 ? fe?.tubsKg
                 : undefined
@@ -395,8 +395,8 @@ export function LogForm({ d }: { d: LogDefaults }) {
 
       {showWarn && hasWarning && (
         <div className="alert-warn flex flex-col gap-3" role="alertdialog" aria-label="Check the numbers">
-          {w.preHigh && <p>{pre} kg of kitchen waste is high for one stream.</p>}
-          {w.postHigh && <p>{post} kg of plate waste is high for one stream.</p>}
+          {w.preHigh && <p>{pre} kg of pre-consumer (kitchen) waste is high for one stream.</p>}
+          {w.postHigh && <p>{post} kg of post-consumer (plate) waste is high for one stream.</p>}
           <p>
             Check the bin holds only this school&apos;s waste and the scale shows kg. Over {SOFT_WARN_KG_PER_STREAM} kg per stream is
             a soft warning: you can still save. Over 500 kg is blocked as a likely grams entry.

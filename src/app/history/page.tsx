@@ -67,7 +67,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
                     </span>
                   </div>
                   <div className="text-xs text-muted">
-                    Kitchen {fmtKgFromG(a.preG)} · Plate {fmtKgFromG(a.postG)}{a.avoidableG === null ? "" : ` · Avoidable ${fmtKgFromG(a.avoidableG)}`} · {PATH[a.pathway]}
+                    Pre-consumer (kitchen) {fmtKgFromG(a.preG)} · Post-consumer (plate) {fmtKgFromG(a.postG)}{a.avoidableG === null ? "" : ` · Avoidable ${fmtKgFromG(a.avoidableG)}`} · {PATH[a.pathway]}
                   </div>
                 </Link>
               ) : (
