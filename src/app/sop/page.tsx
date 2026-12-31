@@ -43,8 +43,8 @@ export default async function SopPage() {
 
       <Link href="/sop/recovery" className="card flex min-h-11 items-center gap-3 text-ink no-underline">
         <span className="flex-1">
-          <span className="block text-[15px] font-semibold">After weighing: compost or BSFL?</span>
-          <span className="block text-sm text-muted-2">Find what fits your school and how to start</span>
+          <span className="block text-[15px] font-semibold">After weighing: where can food waste go?</span>
+          <span className="block text-sm text-muted-2">Compost, bokashi, BSFL or collection, and how to start</span>
         </span>
         <span aria-hidden className="text-xl text-muted">
           ›

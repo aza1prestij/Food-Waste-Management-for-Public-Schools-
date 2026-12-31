@@ -2,7 +2,7 @@ import { PhoneShell } from "@/components/shells";
 import { getSession } from "@/server/auth";
 import { param } from "@/server/context";
 
-export const metadata = { title: "Compost or BSFL?" };
+export const metadata = { title: "Where can food waste go?" };
 
 type Option = {
   key: string;
@@ -18,7 +18,7 @@ type Option = {
 const OPTIONS: Option[] = [
   {
     key: "compost",
-    when: "We have a garden or open ground",
+    when: "Raw kitchen scraps, and we have a garden",
     name: "Aerobic compost",
     what: "Food scraps and dry leaves break down with air into compost for the school garden. Allow about 3 to 5 months.",
     steps: [
@@ -28,12 +28,28 @@ const OPTIONS: Option[] = [
       "When no food is visible, let it rest for 4 weeks, then use it in the garden.",
     ],
     watch:
-      "Use raw vegetable and fruit scraps. Keep out meat, fish, bones, dairy and oily food, and most cooked leftovers, because they attract animals. If it smells, add dry leaves and turn it.",
+      "Use raw vegetable and fruit scraps. Keep out meat, fish, bones, dairy and oily food, and most cooked leftovers, because they attract animals. Use one of the choices below for those. If it smells, add dry leaves and turn it.",
     record: "Aerobic compost",
   },
   {
+    key: "bokashi",
+    when: "Plate waste and cooked food, small amounts",
+    name: "Bokashi bin",
+    what: "Cooked food, meat and dairy ferment in a sealed bin with bokashi bran, then finish breaking down in soil. Allow about 5 to 6 weeks after the bin is full.",
+    steps: [
+      "Drain off soup, gravy and drinks first.",
+      "Add food and bokashi bran in layers. Press it down and close the lid tightly.",
+      "Drain the liquid from the tap every few days.",
+      "When the bin is full, keep it closed for 2 weeks.",
+      "Bury it 20 to 30 cm deep. Wait 3 to 4 weeks before planting there.",
+    ],
+    watch:
+      "You need some soil to bury it in, and enough bins to fill one while another ferments. Start with a small part of the plate waste, and send the rest for collection.",
+    record: "Other, and write \"Bokashi\" in the notes. The app does not count it as diverted from landfill yet",
+  },
+  {
     key: "bsfl",
-    when: "We have a trained partner to help us",
+    when: "All food waste, and we have a trained partner",
     name: "BSFL (black soldier fly larvae)",
     what: "Larvae eat the food waste in about 12 days. They become animal feed, and what is left can become fertiliser.",
     steps: [
@@ -48,7 +64,7 @@ const OPTIONS: Option[] = [
   },
   {
     key: "collection",
-    when: "We have little space, or mostly cooked leftovers",
+    when: "Little space, or a lot of cooked food",
     name: "Separate collection",
     what: "A contractor takes your food waste to be composted or turned into biogas. Not every area has this service yet.",
     steps: [
@@ -72,6 +88,14 @@ const SOURCES: { text: string; href?: string }[] = [
     text: "Eawag, Black Soldier Fly Biowaste Processing, 2nd ed. (12 days, clean waste, residue)",
     href: "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/sandec/schwerpunkte/swm/Practical_knowhow_on_BSF/BSF_Biowaste_Processing_2nd_Edition_LR.pdf",
   },
+  {
+    text: "Washington State University Extension, Bokashi Composting (cooked food, draining, burying)",
+    href: "https://extension.wsu.edu/kitsap/bokashi-composting/",
+  },
+  {
+    text: "Mohd Asrul et al., Bokashi composting in boarding schools, Universiti Sains Islam Malaysia (2 weeks closed, 3 weeks buried)",
+    href: "https://oarep.usim.edu.my/handle/123456789/16522",
+  },
   { text: "Mustapa et al. (2025), MAEH Journal of Environmental Health 7(1), 6–12 (shared facilities)" },
   {
     text: "Kasavan et al. (2021), Malaysian Journal of Society and Space 17(2), 52–64 (keeping sorted waste apart)",
@@ -87,13 +111,13 @@ export default async function RecoveryGuidePage({ searchParams }: PageProps<"/so
   const session = await getSession().catch(() => null);
   return (
     <PhoneShell
-      title="Compost or BSFL?"
-      subtitle="Choose what fits your school"
+      title="Where can food waste go?"
+      subtitle="Raw scraps and cooked food differ"
       back={(session && BACK[from]) || "/sop"}
       tab={session ? "guide" : undefined}
     >
       <p className="text-sm text-muted-2">
-        Wasting less comes first. For what is left, <strong>tap the line that fits your school.</strong>
+        Wasting less comes first. For what is left, <strong>tap the line that fits your food waste.</strong>
       </p>
 
       {OPTIONS.map((o) => (

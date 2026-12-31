@@ -348,7 +348,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           </ul>
           {/* New tab, so weights already typed here are not lost. */}
           <a href="/sop/recovery" target="_blank" className="mt-2 inline-flex min-h-11 items-center font-semibold">
-            How to start composting or BSFL (opens a new tab)
+            Where can food waste go? (opens a new tab)
           </a>
         </details>
       </fieldset>

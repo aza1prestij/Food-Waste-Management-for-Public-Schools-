@@ -29,7 +29,7 @@ export default async function DiversionPage({ searchParams }: PageProps<"/divers
     <PhoneShell title="Compost & diversion" subtitle={`${school.name} · ${SETUP[school.recoverySetup]}`} tab="compost">
       {param(sp.saved) && <div className="alert-ok">Period saved.</div>}
       <Link href="/sop/recovery?from=compost" className="text-sm font-semibold">
-        New to this? Compost or BSFL: how to choose and start ›
+        New to this? See where food waste can go ›
       </Link>
       {perms.canLog ? (
         <DiversionForm
