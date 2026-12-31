@@ -1,6 +1,6 @@
 // A day's audit as the engine sees it, plus period roll-ups (ARCHITECTURE.md §6.2 aggregate).
 import { DEFAULT_CONSTANTS, GRAMS_PROMPT_MULTIPLE, SOFT_WARN_KG_PER_STREAM, type Constants } from "./constants";
-import { annualiseSen, edibleValueLostSen, foodValueLostSen } from "./economics";
+import { annualiseSen, avoidableValueLostSen, foodValueLostSen } from "./economics";
 import { co2eTonnes, co2eTonnesPerYear, methaneAvoidedM3, methanePotentialM3 } from "./methane";
 import { annualisePerStudentKg, diversionRate, inputLossRatio, perCapitaG, perPortionG } from "./metrics";
 import { ratio, sen, type Sen } from "./units";
@@ -19,8 +19,8 @@ export interface AuditRecord {
   postVegG: number | null;
   postProteinG: number | null;
   postOtherG: number | null;
-  /** Edible part of preG + postG; null when it was not separated that day. */
-  edibleG: number | null;
+  /** Avoidable part of preG + postG; null when it was not separated that day. */
+  avoidableG: number | null;
   inputG: number | null;
   pathway: Pathway;
   /** Snapshots in force that day (ARCHITECTURE.md §7.3). */
@@ -54,13 +54,15 @@ export interface Summary {
   diversionRate: number | null;
   /** Shares 0–1 of the split plate waste, or null when no day had a split. */
   composition: Composition | null;
-  /** Edible (avoidable) waste, from the days it was weighed separately only. */
-  edibleDays: number;
-  edibleG: number;
-  edibleGPerStudentDay: number | null;
-  /** Edible share of all waste on those days. */
-  edibleShare: number | null;
-  /** Edible days at the edible value per kg; other days at the average over all waste. */
+  /** Avoidable waste, from the days it was weighed separately only. */
+  avoidableDays: number;
+  avoidableG: number;
+  /** Rest of the waste on those same days. */
+  unavoidableG: number;
+  avoidableGPerStudentDay: number | null;
+  /** Avoidable share of all waste on those days. */
+  avoidableShare: number | null;
+  /** Avoidable days at the avoidable value per kg; other days at the average over all waste. */
   rmLossSen: Sen;
   rmLossAnnualisedSen: Sen | null;
   ch4M3: number;
@@ -104,12 +106,12 @@ export function summarise(audits: readonly AuditRecord[], c: Constants = DEFAULT
     composition = { staple: s / all, veg: v / all, protein: p / all, other: o / all, daysWithSplit: split.length };
   }
 
-  const withEdible = audits.filter((a) => a.edibleG !== null);
-  const edibleG = sum(withEdible.map((a) => a.edibleG ?? 0));
-  const edibleTotalG = sum(withEdible.map(totalOf));
-  const unsortedG = totalG - edibleTotalG;
-  const valueOf = (edible: number, unsorted: number): Sen =>
-    sen(edibleValueLostSen(edible, c) + foodValueLostSen(unsorted, c));
+  const withAvoidable = audits.filter((a) => a.avoidableG !== null);
+  const avoidableG = sum(withAvoidable.map((a) => a.avoidableG ?? 0));
+  const sortedTotalG = sum(withAvoidable.map(totalOf));
+  const unsortedG = totalG - sortedTotalG;
+  const valueOf = (avoidable: number, unsorted: number): Sen =>
+    sen(avoidableValueLostSen(avoidable, c) + foodValueLostSen(unsorted, c));
 
   const gPerStudentDay = perCapitaG(totalG, enrolmentDays);
   const ch4M3 = methanePotentialM3(landfilledG, c);
@@ -132,12 +134,13 @@ export function summarise(audits: readonly AuditRecord[], c: Constants = DEFAULT
     preShare: ratio(preG, totalG),
     diversionRate: diversionRate(divertedG, totalG),
     composition,
-    edibleDays: withEdible.length,
-    edibleG,
-    edibleGPerStudentDay: perCapitaG(edibleG, sum(withEdible.map((a) => a.enrolment))),
-    edibleShare: ratio(edibleG, edibleTotalG),
-    rmLossSen: valueOf(edibleG, unsortedG),
-    rmLossAnnualisedSen: perDayG === null ? null : annualiseSen(valueOf(edibleG / days, unsortedG / days), c),
+    avoidableDays: withAvoidable.length,
+    avoidableG,
+    unavoidableG: sortedTotalG - avoidableG,
+    avoidableGPerStudentDay: perCapitaG(avoidableG, sum(withAvoidable.map((a) => a.enrolment))),
+    avoidableShare: ratio(avoidableG, sortedTotalG),
+    rmLossSen: valueOf(avoidableG, unsortedG),
+    rmLossAnnualisedSen: perDayG === null ? null : annualiseSen(valueOf(avoidableG / days, unsortedG / days), c),
     ch4M3,
     co2eT: co2eTonnes(ch4M3, c),
     co2eTPerYear: days ? co2eTonnesPerYear(ch4M3 / days, c) : null,

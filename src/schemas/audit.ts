@@ -25,8 +25,8 @@ export const AuditInput = z
     postVegKg: optionalKgField("Vegetable"),
     postProteinKg: optionalKgField("Protein"),
     postOtherKg: optionalKgField("Other"),
-    /** Edible part of both streams together, so up to twice the per-stream cap. */
-    edibleKg: optionalKgField("Edible waste", HARD_CAP_KG_PER_STREAM * 2),
+    /** Avoidable part of both streams together, so up to twice the per-stream cap. */
+    avoidableKg: optionalKgField("Avoidable waste", HARD_CAP_KG_PER_STREAM * 2),
     inputKg: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().min(0).max(5000).optional()),
     pathway: z.enum(PATHWAYS, { error: "Choose where the waste went." }),
     enrolment: positiveInt("Enrolment"),
@@ -45,9 +45,9 @@ export const AuditInput = z
     (a) => (a.postStapleKg ?? 0) + (a.postVegKg ?? 0) + (a.postProteinKg ?? 0) + (a.postOtherKg ?? 0) <= a.postKg + 1e-9,
     { error: "The plate-waste split adds up to more than the plate-waste total.", path: ["postStapleKg"] },
   )
-  .refine((a) => (a.edibleKg ?? 0) <= a.preKg + a.postKg + 1e-9, {
-    error: "Edible waste can't be more than kitchen and plate waste together.",
-    path: ["edibleKg"],
+  .refine((a) => (a.avoidableKg ?? 0) <= a.preKg + a.postKg + 1e-9, {
+    error: "Avoidable waste can't be more than kitchen and plate waste together.",
+    path: ["avoidableKg"],
   })
   .transform((a) => ({
     schoolId: a.schoolId,
@@ -58,7 +58,7 @@ export const AuditInput = z
     postVegG: toGramsOrNull(a.postVegKg),
     postProteinG: toGramsOrNull(a.postProteinKg),
     postOtherG: toGramsOrNull(a.postOtherKg),
-    edibleG: toGramsOrNull(a.edibleKg),
+    avoidableG: toGramsOrNull(a.avoidableKg),
     inputG: toGramsOrNull(a.inputKg),
     pathway: a.pathway,
     enrolment: a.enrolment,

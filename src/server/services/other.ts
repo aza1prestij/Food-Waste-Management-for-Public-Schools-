@@ -161,10 +161,11 @@ export const EXPORT_COLUMNS = [
   "constants_version",
   "generated_at",
   // Added in 2026.12-2; kept last so existing column positions don't move.
-  "edible_kg",
-  "edible_days",
-  "edible_share",
-  "edible_kg_per_capita_day",
+  "avoidable_kg",
+  "unavoidable_kg",
+  "avoidable_days",
+  "avoidable_share",
+  "avoidable_kg_per_capita_day",
 ] as const;
 /** Modelled (theoretical) columns, highlighted in the UI. */
 export const MODELLED_COLUMNS = new Set(["ch4_m3_potential", "co2e_t_potential", "ch4_m3_avoided"]);
@@ -197,12 +198,12 @@ export async function buildExport(
 
   const rows = schools.map((s): ExportRow => {
     const sm = summarise(audits.filter((a) => a.schoolId === s.id).map(toRecord));
-    const notes: string[] = ["Direct weighing, pre- and post-consumer streams."];
+    const notes: string[] = ["Direct weighing of kitchen (pre-consumer) and plate (post-consumer) waste. Avoidable and unavoidable follow the SWCorp 2022 waste composition categories."];
     if (sm.operatingDays < c.ownBaselineMinDays) notes.push(`Fewer than ${c.ownBaselineMinDays} audit days.`);
     notes.push(
-      sm.edibleDays
-        ? `Edible waste separated on ${sm.edibleDays} of ${sm.operatingDays} days; those days valued at RM${(c.valuePerEdibleKgSen / 100).toFixed(2)}/kg edible, others at RM${(c.valuePerKgSen / 100).toFixed(2)}/kg of all waste.`
-        : `Edible waste not separated; valued at RM${(c.valuePerKgSen / 100).toFixed(2)}/kg of all waste.`,
+      sm.avoidableDays
+        ? `Avoidable waste separated on ${sm.avoidableDays} of ${sm.operatingDays} days; those days valued at RM${(c.valuePerAvoidableKgSen / 100).toFixed(2)}/kg avoidable, others at RM${(c.valuePerKgSen / 100).toFixed(2)}/kg of all waste.`
+        : `Avoidable waste not separated; valued at RM${(c.valuePerKgSen / 100).toFixed(2)}/kg of all waste.`,
     );
     notes.push(`CH4 modelled: L0 ${c.l0M3PerMg} m3/Mg, GWP ${c.gwpCh4}, ${c.schoolDaysPerYear} d/yr; landfill pathway only.`);
     return {
@@ -237,10 +238,11 @@ export async function buildExport(
       method_notes: notes.join(" "),
       constants_version: CONSTANTS_VERSION,
       generated_at: generatedAt,
-      edible_kg: sm.edibleDays ? r(sm.edibleG / 1000, 3) : null,
-      edible_days: sm.edibleDays,
-      edible_share: r(sm.edibleShare, 4),
-      edible_kg_per_capita_day: r(sm.edibleGPerStudentDay === null ? null : sm.edibleGPerStudentDay / 1000, 6),
+      avoidable_kg: sm.avoidableDays ? r(sm.avoidableG / 1000, 3) : null,
+      unavoidable_kg: sm.avoidableDays ? r(sm.unavoidableG / 1000, 3) : null,
+      avoidable_days: sm.avoidableDays,
+      avoidable_share: r(sm.avoidableShare, 4),
+      avoidable_kg_per_capita_day: r(sm.avoidableGPerStudentDay === null ? null : sm.avoidableGPerStudentDay / 1000, 6),
     };
   });
 

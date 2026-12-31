@@ -91,7 +91,7 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
             <h2 className="text-[15px] font-semibold">Targets</h2>
             <Progress
               value={shareOfTarget(stats.reduction, c.kpiPlateWasteReduction)}
-              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} plate-waste cut (2 terms)`}
+              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} total food waste cut (2 terms)`}
               right={`${fmtPct(stats.reduction)} of ${fmtPct(c.kpiPlateWasteReduction, 0)}`}
             />
             <Progress
@@ -100,16 +100,16 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
               right={`${fmtPct(stats.reduction)} of ${fmtPct(c.sdg123Reduction2030, 0)}`}
             />
             <Progress
-              value={shareOfTarget(stats.edibleReduction, c.kpiPlateWasteReduction)}
-              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} edible (avoidable) waste cut`}
-              right={`${fmtPct(stats.edibleReduction)} of ${fmtPct(c.kpiPlateWasteReduction, 0)}`}
+              value={shareOfTarget(stats.avoidableReduction, c.kpiPlateWasteReduction)}
+              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} avoidable waste cut`}
+              right={`${fmtPct(stats.avoidableReduction)} of ${fmtPct(c.kpiPlateWasteReduction, 0)}`}
             />
             <p className="text-xs text-muted">
-              {s.edibleDays
-                ? `Edible food: ${fmtNumber(s.edibleGPerStudentDay)} g / student, ${fmtPct(s.edibleShare, 0)} of waste, from ${s.edibleDays} of ${s.operatingDays} days.`
-                : "Edible food hasn't been weighed separately in this period."}
-              {stats.edibleReduction === null &&
-                ` The edible target needs ${c.ownBaselineMinDays} days with edible food weighed in this school's own baseline period (${stats.edibleBaselineDays} so far).`}
+              {s.avoidableDays
+                ? `Avoidable waste: ${fmtNumber(s.avoidableGPerStudentDay)} g / student, ${fmtPct(s.avoidableShare, 0)} of total food waste, from ${s.avoidableDays} of ${s.operatingDays} days.`
+                : "Avoidable waste hasn't been weighed separately in this period."}
+              {stats.avoidableReduction === null &&
+                ` The avoidable waste target needs ${c.ownBaselineMinDays} days with avoidable waste weighed in this school's own baseline period (${stats.avoidableBaselineDays} so far).`}
             </p>
             <p className="text-xs text-muted-2">FWI index {fmtNumber(stats.fwi)} (baseline = 100)</p>
             {stats.baseline.source === "reference" && (

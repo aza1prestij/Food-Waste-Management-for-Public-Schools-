@@ -1,0 +1,2 @@
+ALTER TABLE "waste_audits" ADD COLUMN "avoidable_g" integer;--> statement-breakpoint
+ALTER TABLE "waste_audits" ADD CONSTRAINT "waste_audits_avoidable_range" CHECK ("waste_audits"."avoidable_g" IS NULL OR ("waste_audits"."avoidable_g" >= 0 AND "waste_audits"."avoidable_g" <= "waste_audits"."pre_g" + "waste_audits"."post_g"));

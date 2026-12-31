@@ -12,8 +12,8 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1798702001867,
-      "tag": "0001_edible_waste",
+      "when": 1798711064583,
+      "tag": "0001_avoidable_waste",
       "breakpoints": true
     }
   ]

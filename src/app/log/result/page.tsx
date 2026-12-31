@@ -69,7 +69,7 @@ export default async function ResultPage({ searchParams }: PageProps<"/log/resul
           <div>
             <div className="text-xs text-muted">Food value</div>
             <div className="font-semibold">{fmtRm(s.rmLossSen)}</div>
-            <div className="text-xs text-muted">{s.edibleDays ? `edible, at ${fmtRm(c.valuePerEdibleKgSen)}/kg` : `all waste, at ${fmtRm(c.valuePerKgSen)}/kg`}</div>
+            <div className="text-xs text-muted">{s.avoidableDays ? `avoidable, at ${fmtRm(c.valuePerAvoidableKgSen)}/kg` : `all waste, at ${fmtRm(c.valuePerKgSen)}/kg`}</div>
           </div>
         </div>
         <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-track" aria-hidden="true">
@@ -85,12 +85,12 @@ export default async function ResultPage({ searchParams }: PageProps<"/log/resul
           </span>
         </div>
         <p className="mt-3 text-[13px] text-muted-2">
-          {audit.edibleG === null ? (
-            <>Edible food wasn&apos;t weighed separately, so the ringgit value is an average over all waste.</>
+          {audit.avoidableG === null ? (
+            <>Avoidable waste wasn&apos;t weighed separately, so the ringgit value is an average over all waste.</>
           ) : (
             <>
-              <strong>Edible food:</strong> {fmtKgFromG(audit.edibleG)} kg · {fmtPct(s.edibleShare, 0)} of the waste ·{" "}
-              {fmtNumber(s.edibleGPerStudentDay)} g / student
+              <strong>Avoidable waste:</strong> {fmtKgFromG(audit.avoidableG)} kg · {fmtPct(s.avoidableShare, 0)} of total food waste ·{" "}
+              unavoidable {fmtKgFromG(s.unavoidableG)} kg
             </>
           )}
         </p>

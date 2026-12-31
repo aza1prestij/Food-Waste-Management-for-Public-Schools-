@@ -21,10 +21,10 @@ export interface BaselineChoice {
 }
 
 /**
- * Cut in edible (avoidable) waste per student against the school's own baseline. There is no
- * reference fallback: null until the baseline period has enough days with edible waste separated.
+ * Cut in avoidable waste per student against the school's own baseline. There is no
+ * reference fallback: null until the baseline period has enough days with avoidable waste separated.
  */
-export function edibleReduction(
+export function avoidableReduction(
   current: number | null,
   own: { gPerStudentDay: number | null; days: number } | null,
   c: Constants = DEFAULT_CONSTANTS,

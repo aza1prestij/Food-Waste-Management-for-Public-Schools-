@@ -165,7 +165,7 @@ export const ACT_672_STATES = [
 
 ### 7.1 Tables
 - **`schools`**: `id, name, district, state, act672 (bool, derived), level ('primary'|'secondary'), enrolment, avg_daily_portions, recovery_setup, baseline_start, baseline_end, cohort_id, created_at`
-- **`waste_audits`**: `id, school_id, audit_date, pre_consumer_kg, post_consumer_kg, post_staple_kg?, post_vegetable_kg?, post_protein_kg?, post_other_kg?, edible_kg?, food_input_kg?, pathway ('landfill'|'aerobic_compost'|'bsfl'|'other'), enrolment_present?, portions_served?, notes?, created_by, created_at` — unique (`school_id, audit_date`)
+- **`waste_audits`**: `id, school_id, audit_date, pre_consumer_kg, post_consumer_kg, post_staple_kg?, post_vegetable_kg?, post_protein_kg?, post_other_kg?, avoidable_kg?, food_input_kg?, pathway ('landfill'|'aerobic_compost'|'bsfl'|'other'), enrolment_present?, portions_served?, notes?, created_by, created_at` — unique (`school_id, audit_date`)
 - **`diversion_logs`**: `id, school_id, period_start, period_end, diverted_kg, output_kg, sold_kg, price_per_kg, operating_cost_rm, method, created_by`
 - **`users`**: `id, email, role ('field'|'coordinator'|'lead'), school_ids[]`
 - **`cohorts`**: `id, name, district, start_date`

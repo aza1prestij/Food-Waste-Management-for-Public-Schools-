@@ -1,2 +1,0 @@
-ALTER TABLE "waste_audits" ADD COLUMN "edible_g" integer;--> statement-breakpoint
-ALTER TABLE "waste_audits" ADD CONSTRAINT "waste_audits_edible_range" CHECK ("waste_audits"."edible_g" IS NULL OR ("waste_audits"."edible_g" >= 0 AND "waste_audits"."edible_g" <= "waste_audits"."pre_g" + "waste_audits"."post_g"));

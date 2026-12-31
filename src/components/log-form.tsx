@@ -33,7 +33,7 @@ export interface LogDefaults {
     vegKg: string;
     proteinKg: string;
     otherKg: string;
-    edibleKg: string;
+    avoidableKg: string;
     inputKg: string;
     pathway: Pathway;
     enrolment: number;
@@ -109,7 +109,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const [veg, setVeg] = useState(e?.vegKg ?? "");
   const [protein, setProtein] = useState(e?.proteinKg ?? "");
   const [other, setOther] = useState(e?.otherKg ?? "");
-  const [edible, setEdible] = useState(e?.edibleKg ?? "");
+  const [avoidable, setAvoidable] = useState(e?.avoidableKg ?? "");
   const [input, setInput] = useState(e?.inputKg ?? "");
   const [pathway, setPathway] = useState<Pathway>(e?.pathway ?? d.pathway);
   const [enrolment, setEnrolment] = useState(String(e?.enrolment ?? d.enrolment));
@@ -250,19 +250,19 @@ export function LogForm({ d }: { d: LogDefaults }) {
       <KgInput
         id="preKg"
         big
-        label="Pre-consumer (kitchen) waste"
+        label="Kitchen waste"
         value={pre}
         onChange={(v) => {
           setPre(v);
           setConfirmed(false);
         }}
         error={fe?.preKg}
-        hint="Prep scraps, overcooked and unsold food. Weigh once the last meal is served."
+        hint="Trimmings, spoiled food and food not served or sold. Weigh once the last meal is served."
       />
       <KgInput
         id="postKg"
         big
-        label="Post-consumer (plate) waste"
+        label="Plate waste"
         value={post}
         onChange={(v) => {
           setPost(v);
@@ -286,16 +286,16 @@ export function LogForm({ d }: { d: LogDefaults }) {
       )}
 
       <KgInput
-        id="edibleKg"
+        id="avoidableKg"
         label={
           <>
-            Of this, edible food <span className="font-normal text-muted">(optional)</span>
+            Of this, avoidable waste <span className="font-normal text-muted">(optional)</span>
           </>
         }
-        value={edible}
-        onChange={setEdible}
-        error={fe?.edibleKg}
-        hint="From both bins: food that could have been eaten. Leave out peelings, bones and shells. Leave blank if not separated."
+        value={avoidable}
+        onChange={setAvoidable}
+        error={fe?.avoidableKg}
+        hint="From both bins: food that could have been eaten, even if spoiled. Leave out peels, bones and shells. Leave blank if not separated."
       />
 
       <KgInput

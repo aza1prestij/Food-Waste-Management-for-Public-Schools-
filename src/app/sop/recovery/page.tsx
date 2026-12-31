@@ -18,17 +18,17 @@ type Option = {
 const OPTIONS: Option[] = [
   {
     key: "compost",
-    when: "Raw kitchen scraps, and we have a garden",
+    when: "Raw peels and trimmings, and we have a garden",
     name: "Aerobic compost",
-    what: "Food scraps and dry leaves break down with air into compost for the school garden. Allow about 3 to 5 months.",
+    what: "Raw peels and dry leaves break down with air into compost for the school garden. Allow about 3 to 5 months.",
     steps: [
       "Put a bin with a lid outside, away from where food is prepared.",
-      "Add 2 to 3 buckets of dry leaves for every bucket of food scraps. Finish with a layer of leaves.",
+      "Add 2 to 3 buckets of dry leaves for every bucket of raw peels. Finish with a layer of leaves.",
       "Turn it once a week. It should feel like a wrung-out sponge.",
       "When no food is visible, let it rest for 4 weeks, then use it in the garden.",
     ],
     watch:
-      "Use raw vegetable and fruit scraps. Keep out meat, fish, bones, dairy and oily food, and most cooked leftovers, because they attract animals. Use one of the choices below for those. If it smells, add dry leaves and turn it.",
+      "Use raw vegetable and fruit peels and trimmings. Keep out meat, fish, bones, dairy and oily food, and most cooked leftovers, because they attract animals. Use one of the choices below for those. If it smells, add dry leaves and turn it.",
     record: "Aerobic compost",
   },
   {
@@ -112,7 +112,7 @@ export default async function RecoveryGuidePage({ searchParams }: PageProps<"/so
   return (
     <PhoneShell
       title="Where can food waste go?"
-      subtitle="Raw scraps and cooked food differ"
+      subtitle="Raw peels and cooked food differ"
       back={(session && BACK[from]) || "/sop"}
       tab={session ? "guide" : undefined}
     >

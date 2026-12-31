@@ -1,5 +1,5 @@
 {
-  "id": "2031950b-d47e-4b1d-a6a4-e52d16c43cc0",
+  "id": "4ba89389-6796-45db-9bf4-d844718d2719",
   "prevId": "a82fdcdf-8c84-4e8d-b845-7ce31036f7ed",
   "version": "7",
   "dialect": "postgresql",
@@ -726,8 +726,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "edible_g": {
-          "name": "edible_g",
+        "avoidable_g": {
+          "name": "avoidable_g",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -835,9 +835,9 @@
           "name": "waste_audits_split_le_post",
           "value": "coalesce(\"waste_audits\".\"post_staple_g\",0) + coalesce(\"waste_audits\".\"post_veg_g\",0) + coalesce(\"waste_audits\".\"post_protein_g\",0) + coalesce(\"waste_audits\".\"post_other_g\",0) <= \"waste_audits\".\"post_g\""
         },
-        "waste_audits_edible_range": {
-          "name": "waste_audits_edible_range",
-          "value": "\"waste_audits\".\"edible_g\" IS NULL OR (\"waste_audits\".\"edible_g\" >= 0 AND \"waste_audits\".\"edible_g\" <= \"waste_audits\".\"pre_g\" + \"waste_audits\".\"post_g\")"
+        "waste_audits_avoidable_range": {
+          "name": "waste_audits_avoidable_range",
+          "value": "\"waste_audits\".\"avoidable_g\" IS NULL OR (\"waste_audits\".\"avoidable_g\" >= 0 AND \"waste_audits\".\"avoidable_g\" <= \"waste_audits\".\"pre_g\" + \"waste_audits\".\"post_g\")"
         },
         "waste_audits_input_nonneg": {
           "name": "waste_audits_input_nonneg",
