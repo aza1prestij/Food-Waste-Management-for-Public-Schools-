@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { isAct672State } from "./act672";
-import { logWarnings, mondayOf, summarise, weeklyTrend, type AuditRecord } from "./audit";
+import { avoidableFromTubsG, logWarnings, mondayOf, summarise, weeklyTrend, type AuditRecord } from "./audit";
 import { addDays, dateRange, isSchoolBreak, isWeekday, kpmGroup, operatingDays, weekendDays } from "./calendar";
 import { DEFAULT_CONSTANTS } from "./constants";
 import {
   annualiseSen,
   breakEvenKg,
   compostYield,
+  avoidableValueLostSen,
   foodValueLostSen,
   netMarginSen,
   perSchoolAnnualSen,
@@ -24,7 +25,7 @@ import {
   fmtRm,
   weekdayShort,
 } from "./format";
-import { chooseBaseline, fwiIndex, kpiProgress, shareOfTarget } from "./kpi";
+import { chooseBaseline, avoidableReduction, fwiIndex, kpiProgress, shareOfTarget } from "./kpi";
 import { co2eTonnes, methaneAvoidedM3 } from "./methane";
 import { diversionRate, inputLossRatio, perCapitaG, perPortionG, preConsumerShare } from "./metrics";
 import { gramsToKg, kgToGrams, ratio, senToRm } from "./units";
@@ -37,6 +38,7 @@ const day = (over: Partial<AuditRecord> = {}): AuditRecord => ({
   postVegG: null,
   postProteinG: null,
   postOtherG: null,
+  avoidableG: null,
   inputG: null,
   pathway: "landfill",
   enrolment: 830,
@@ -113,6 +115,19 @@ describe("kpi", () => {
   });
 });
 
+describe("avoidable waste target", () => {
+  it("needs ten avoidable days in the school's own baseline and never uses the reference", () => {
+    expect(avoidableReduction(4, { gPerStudentDay: 5, days: 10 })).toBeCloseTo(0.2, 5);
+    expect(avoidableReduction(4, { gPerStudentDay: 5, days: 9 })).toBeNull();
+    expect(avoidableReduction(4, { gPerStudentDay: null, days: 12 })).toBeNull();
+    expect(avoidableReduction(4, null)).toBeNull();
+    expect(avoidableReduction(null, { gPerStudentDay: 5, days: 10 })).toBeNull();
+  });
+  it("values avoidable waste at RM4.73/kg", () => {
+    expect(avoidableValueLostSen(1000)).toBe(473);
+  });
+});
+
 describe("summarise", () => {
   it("is Σ grams ÷ Σ enrolment-days, not an average of averages", () => {
     const s = summarise([day({ enrolment: 100, preG: 1000, postG: 0 }), day({ enrolment: 900, preG: 9000, postG: 0 })]);
@@ -140,6 +155,27 @@ describe("summarise", () => {
     expect(s.kgPerStudentYear).toBeCloseTo(2.22, 2);
   });
 
+  it("reports avoidable waste only from days it was separated, and values it at the avoidable rate", () => {
+    const s = summarise([
+      day({ avoidableG: 4000, enrolment: 800 }),
+      day({ auditDate: "2026-12-02", enrolment: 1000 }),
+      day({ auditDate: "2026-12-01", avoidableG: 0, enrolment: 200 }),
+    ]);
+    expect(s.avoidableDays).toBe(2);
+    expect(s.avoidableG).toBe(4000);
+    expect(s.unavoidableG).toBe(19400 - 4000);
+    expect(s.avoidableGPerStudentDay).toBe(4);
+    expect(s.avoidableShare).toBeCloseTo(4000 / 19400, 5);
+    expect(s.rmLossSen).toBe(1892 + 1872 + 0);
+    expect(s.rmLossAnnualisedSen).toBeGreaterThan(0);
+  });
+
+  it("gets avoidable waste by taking the peels, bones and shells tubs off the total", () => {
+    // Kasavan et al. (2021): 101.3 kg a day less 59.9 kg unavoidable is 41.4 kg avoidable.
+    expect(avoidableFromTubsG({ preG: 48400, postG: 52900 }, 59900)).toBe(41400);
+    expect(avoidableFromTubsG(day(), null)).toBeNull();
+  });
+
   it("returns nulls for an empty period", () => {
     const s = summarise([]);
     expect(s.gPerStudentDay).toBeNull();
@@ -149,6 +185,9 @@ describe("summarise", () => {
     expect(s.co2eTPerYear).toBeNull();
     expect(s.composition).toBeNull();
     expect(s.inputLoss).toBeNull();
+    expect(s.avoidableDays).toBe(0);
+    expect(s.avoidableGPerStudentDay).toBeNull();
+    expect(s.avoidableShare).toBeNull();
   });
 });
 

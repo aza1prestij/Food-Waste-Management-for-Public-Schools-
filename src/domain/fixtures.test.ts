@@ -1,7 +1,7 @@
 // Golden fixtures from BRIEF.md §6.3. CI fails if any of these drift.
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONSTANTS } from "./constants";
-import { compostYield, perSchoolAnnualSen, salesSen, valuePerKgRm } from "./economics";
+import { compostYield, avoidableValueLostSen, perSchoolAnnualSen, salesSen, valuePerKgRm } from "./economics";
 import { co2eTonnesPerYear, methaneMassKg, methanePotentialM3 } from "./methane";
 import { annualisePerStudentKg } from "./metrics";
 import { kgToGrams, rmToSen } from "./units";
@@ -13,6 +13,11 @@ describe("golden fixtures (BRIEF.md §6.3)", () => {
     expect(valuePerKgRm(totalSen, totalG)).toBeCloseTo(1.93, 2);
     expect(Math.abs((valuePerKgRm(totalSen, totalG) ?? 0) - 1.93)).toBeLessThanOrEqual(0.005);
     expect(perSchoolAnnualSen(totalSen, 10)).toBe(371982);
+  });
+
+  it("Hulu Selangor avoidable waste: RM195.78 ÷ 41.4 kg = RM4.73/kg", () => {
+    expect(valuePerKgRm(rmToSen(195.78), kgToGrams(41.4))).toBeCloseTo(DEFAULT_CONSTANTS.valuePerAvoidableKgSen / 100, 2);
+    expect(Math.abs(avoidableValueLostSen(kgToGrams(41.4)) - rmToSen(195.78))).toBeLessThanOrEqual(5);
   });
 
   it("per-school CH₄: 10.13 kg landfilled → 0.6015 m³/day", () => {

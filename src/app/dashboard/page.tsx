@@ -43,12 +43,12 @@ export default async function CohortPage({ searchParams }: PageProps<"/dashboard
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Cohort g / student / day" value={fmtNumber(s.gPerStudentDay)} note="Σ grams ÷ Σ enrolment-days" />
         <Stat label="FWI index" value={fmtNumber(d.fwi)} note="Reference = 100 · target 50 by 2030" />
-        <Stat label={`Food value lost (${period.label.toLowerCase()})`} value={fmtRm(s.rmLossSen, 0)} note={`at ${fmtRm(c.valuePerKgSen)} / kg`} />
+        <Stat label={`Food value lost (${period.label.toLowerCase()})`} value={fmtRm(s.rmLossSen, 0)} note={s.avoidableDays ? `${fmtRm(c.valuePerAvoidableKgSen)} / kg avoidable, or ${fmtRm(c.valuePerKgSen)} / kg if not separated` : `at ${fmtRm(c.valuePerKgSen)} / kg`} />
         <Stat label="Logging completeness" value={fmtPct(d.completeness, 0)} note="Pilot goal ≥ 80% of school days" />
       </div>
 
       <section className="card mt-4 overflow-x-auto">
-        <h2 className="text-[15px] font-semibold">Schools vs {fmtPct(c.kpiPlateWasteReduction, 0)} plate-waste KPI</h2>
+        <h2 className="text-[15px] font-semibold">Schools vs {fmtPct(c.kpiPlateWasteReduction, 0)} cut in total food waste</h2>
         <table className="mt-3 w-full min-w-[760px] text-sm">
           <thead className="text-left text-xs text-muted">
             <tr className="border-b border-line">

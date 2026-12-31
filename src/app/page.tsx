@@ -107,7 +107,7 @@ export default async function HomePage() {
             <div className="mt-3.5">
               <Progress
                 value={shareOfTarget(stats.reduction, c.kpiPlateWasteReduction)}
-                label={`Progress to ${fmtPct(c.kpiPlateWasteReduction, 0)} plate-waste KPI`}
+                label={`Progress to ${fmtPct(c.kpiPlateWasteReduction, 0)} total food waste cut`}
               />
             </div>
           </section>
@@ -123,7 +123,7 @@ export default async function HomePage() {
             <div className="tile">
               <div className="text-[13px] text-muted-2">Food value lost (term)</div>
               <div className="mt-1 font-semibold">{fmtRm(s.rmLossSen)}</div>
-              <div className="text-[13px] text-muted-2">at {fmtRm(c.valuePerKgSen)} / kg</div>
+              <div className="text-[13px] text-muted-2">{s.avoidableDays ? `avoidable part known on ${s.avoidableDays} of ${s.operatingDays} days` : `at ${fmtRm(c.valuePerKgSen)} / kg`}</div>
             </div>
             <div className="tile">
               <div className="text-[13px] text-muted-2">Diverted to compost</div>

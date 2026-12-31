@@ -1,9 +1,9 @@
 // A day's audit as the engine sees it, plus period roll-ups (ARCHITECTURE.md §6.2 aggregate).
 import { DEFAULT_CONSTANTS, GRAMS_PROMPT_MULTIPLE, SOFT_WARN_KG_PER_STREAM, type Constants } from "./constants";
-import { annualiseSen, foodValueLostSen } from "./economics";
+import { annualiseSen, avoidableValueLostSen, foodValueLostSen } from "./economics";
 import { co2eTonnes, co2eTonnesPerYear, methaneAvoidedM3, methanePotentialM3 } from "./methane";
 import { annualisePerStudentKg, diversionRate, inputLossRatio, perCapitaG, perPortionG } from "./metrics";
-import { ratio, type Sen } from "./units";
+import { ratio, sen, type Sen } from "./units";
 
 export const PATHWAYS = ["landfill", "aerobic_compost", "bsfl", "other"] as const;
 export type Pathway = (typeof PATHWAYS)[number];
@@ -19,6 +19,8 @@ export interface AuditRecord {
   postVegG: number | null;
   postProteinG: number | null;
   postOtherG: number | null;
+  /** Avoidable part of preG + postG; null when it was not separated that day. */
+  avoidableG: number | null;
   inputG: number | null;
   pathway: Pathway;
   /** Snapshots in force that day (ARCHITECTURE.md §7.3). */
@@ -52,6 +54,15 @@ export interface Summary {
   diversionRate: number | null;
   /** Shares 0–1 of the split plate waste, or null when no day had a split. */
   composition: Composition | null;
+  /** Avoidable waste, from the days it was weighed separately only. */
+  avoidableDays: number;
+  avoidableG: number;
+  /** Rest of the waste on those same days. */
+  unavoidableG: number;
+  avoidableGPerStudentDay: number | null;
+  /** Avoidable share of all waste on those days. */
+  avoidableShare: number | null;
+  /** Avoidable days at the avoidable value per kg; other days at the average over all waste. */
   rmLossSen: Sen;
   rmLossAnnualisedSen: Sen | null;
   ch4M3: number;
@@ -95,6 +106,13 @@ export function summarise(audits: readonly AuditRecord[], c: Constants = DEFAULT
     composition = { staple: s / all, veg: v / all, protein: p / all, other: o / all, daysWithSplit: split.length };
   }
 
+  const withAvoidable = audits.filter((a) => a.avoidableG !== null);
+  const avoidableG = sum(withAvoidable.map((a) => a.avoidableG ?? 0));
+  const sortedTotalG = sum(withAvoidable.map(totalOf));
+  const unsortedG = totalG - sortedTotalG;
+  const valueOf = (avoidable: number, unsorted: number): Sen =>
+    sen(avoidableValueLostSen(avoidable, c) + foodValueLostSen(unsorted, c));
+
   const gPerStudentDay = perCapitaG(totalG, enrolmentDays);
   const ch4M3 = methanePotentialM3(landfilledG, c);
   const perDayG = ratio(totalG, days);
@@ -116,14 +134,27 @@ export function summarise(audits: readonly AuditRecord[], c: Constants = DEFAULT
     preShare: ratio(preG, totalG),
     diversionRate: diversionRate(divertedG, totalG),
     composition,
-    rmLossSen: foodValueLostSen(totalG, c),
-    rmLossAnnualisedSen: perDayG === null ? null : annualiseSen(foodValueLostSen(perDayG, c), c),
+    avoidableDays: withAvoidable.length,
+    avoidableG,
+    unavoidableG: sortedTotalG - avoidableG,
+    avoidableGPerStudentDay: perCapitaG(avoidableG, sum(withAvoidable.map((a) => a.enrolment))),
+    avoidableShare: ratio(avoidableG, sortedTotalG),
+    rmLossSen: valueOf(avoidableG, unsortedG),
+    rmLossAnnualisedSen: perDayG === null ? null : annualiseSen(valueOf(avoidableG / days, unsortedG / days), c),
     ch4M3,
     co2eT: co2eTonnes(ch4M3, c),
     co2eTPerYear: days ? co2eTonnesPerYear(ch4M3 / days, c) : null,
     ch4AvoidedM3: methaneAvoidedM3(divertedG, c),
   };
 }
+
+/**
+ * Avoidable waste from what staff actually weigh: everything in both bins, less the tubs of
+ * peels, bones and shells. Same split as Kasavan et al. (2021): total = avoidable + unavoidable.
+ * null when the tubs were not weighed that day.
+ */
+export const avoidableFromTubsG = (day: Pick<AuditRecord, "preG" | "postG">, tubsG: number | null): number | null =>
+  tubsG === null ? null : totalOf(day) - tubsG;
 
 export interface LogWarnings {
   preHigh: boolean;

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { PATHWAYS } from "@/domain/audit";
+import { avoidableFromTubsG, PATHWAYS } from "@/domain/audit";
+import { HARD_CAP_KG_PER_STREAM } from "@/domain/constants";
 import {
   formBoolean,
   isoDate,
@@ -18,12 +19,14 @@ export const AuditInput = z
   .object({
     schoolId: uuid,
     auditDate: isoDate,
-    preKg: kgField("Kitchen waste"),
-    postKg: kgField("Plate waste"),
+    preKg: kgField("Pre-consumer (kitchen) waste"),
+    postKg: kgField("Post-consumer (plate) waste"),
     postStapleKg: optionalKgField("Staple"),
     postVegKg: optionalKgField("Vegetable"),
     postProteinKg: optionalKgField("Protein"),
     postOtherKg: optionalKgField("Other"),
+    /** Peels, bones and shells from both bins together, so up to twice the per-stream cap. Needed every day (ADR-024). */
+    tubsKg: optionalKgField("Peels, bones and shells", HARD_CAP_KG_PER_STREAM * 2),
     inputKg: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().min(0).max(5000).optional()),
     pathway: z.enum(PATHWAYS, { error: "Choose where the waste went." }),
     enrolment: positiveInt("Enrolment"),
@@ -40,8 +43,16 @@ export const AuditInput = z
   })
   .refine(
     (a) => (a.postStapleKg ?? 0) + (a.postVegKg ?? 0) + (a.postProteinKg ?? 0) + (a.postOtherKg ?? 0) <= a.postKg + 1e-9,
-    { error: "The plate-waste split adds up to more than the plate-waste total.", path: ["postStapleKg"] },
+    { error: "The split by type adds up to more than the post-consumer (plate) waste.", path: ["postStapleKg"] },
   )
+  .refine((a) => a.tubsKg !== undefined, {
+    error: "Weigh the peels, bones and shells too. Enter 0 if there were none.",
+    path: ["tubsKg"],
+  })
+  .refine((a) => toGrams(a.tubsKg ?? 0) <= toGrams(a.preKg) + toGrams(a.postKg), {
+    error: "Peels, bones and shells can't be more than pre-consumer and post-consumer waste together.",
+    path: ["tubsKg"],
+  })
   .transform((a) => ({
     schoolId: a.schoolId,
     auditDate: a.auditDate,
@@ -51,6 +62,7 @@ export const AuditInput = z
     postVegG: toGramsOrNull(a.postVegKg),
     postProteinG: toGramsOrNull(a.postProteinKg),
     postOtherG: toGramsOrNull(a.postOtherKg),
+    avoidableG: avoidableFromTubsG({ preG: toGrams(a.preKg), postG: toGrams(a.postKg) }, toGramsOrNull(a.tubsKg)),
     inputG: toGramsOrNull(a.inputKg),
     pathway: a.pathway,
     enrolment: a.enrolment,

@@ -83,6 +83,8 @@ export const wasteAudits = pgTable(
     postVegG: integer("post_veg_g"),
     postProteinG: integer("post_protein_g"),
     postOtherG: integer("post_other_g"),
+    /** Avoidable part of kitchen + plate waste (no peelings, bones, shells). null = not separated that day (ADR-021). */
+    avoidableG: integer("avoidable_g"),
     inputG: integer("input_g"),
     pathway: pathwayEnum("pathway").notNull(),
     enrolmentSnapshot: integer("enrolment_snapshot").notNull(),
@@ -103,6 +105,10 @@ export const wasteAudits = pgTable(
     check(
       "waste_audits_split_le_post",
       sql`coalesce(${t.postStapleG},0) + coalesce(${t.postVegG},0) + coalesce(${t.postProteinG},0) + coalesce(${t.postOtherG},0) <= ${t.postG}`,
+    ),
+    check(
+      "waste_audits_avoidable_range",
+      sql`${t.avoidableG} IS NULL OR (${t.avoidableG} >= 0 AND ${t.avoidableG} <= ${t.preG} + ${t.postG})`,
     ),
     check("waste_audits_input_nonneg", sql`${t.inputG} IS NULL OR ${t.inputG} >= 0`),
     check("waste_audits_enrolment_positive", sql`${t.enrolmentSnapshot} > 0`),

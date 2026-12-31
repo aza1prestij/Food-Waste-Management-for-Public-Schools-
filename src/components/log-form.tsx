@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { logWarnings, PATHWAYS, type Pathway } from "@/domain/audit";
+import { avoidableFromTubsG, logWarnings, PATHWAYS, type Pathway } from "@/domain/audit";
 import { DEFAULT_CONSTANTS, SOFT_WARN_KG_PER_STREAM } from "@/domain/constants";
 import { fmtDate, fmtKgFromG, fmtNumber } from "@/domain/format";
 import { perCapitaG, perPortionG } from "@/domain/metrics";
@@ -33,6 +33,7 @@ export interface LogDefaults {
     vegKg: string;
     proteinKg: string;
     otherKg: string;
+    tubsKg: string;
     inputKg: string;
     pathway: Pathway;
     enrolment: number;
@@ -108,6 +109,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const [veg, setVeg] = useState(e?.vegKg ?? "");
   const [protein, setProtein] = useState(e?.proteinKg ?? "");
   const [other, setOther] = useState(e?.otherKg ?? "");
+  const [tubs, setTubs] = useState(e?.tubsKg ?? "");
   const [input, setInput] = useState(e?.inputKg ?? "");
   const [pathway, setPathway] = useState<Pathway>(e?.pathway ?? d.pathway);
   const [enrolment, setEnrolment] = useState(String(e?.enrolment ?? d.enrolment));
@@ -122,6 +124,11 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const preN = num(pre);
   const postN = num(post);
   const totalG = (Number.isFinite(preN) ? preN : 0) * 1000 + (Number.isFinite(postN) ? postN : 0) * 1000;
+  const tubsN = num(tubs);
+  const avoidableG = Number.isFinite(tubsN)
+    ? avoidableFromTubsG({ preG: (preN || 0) * 1000, postG: (postN || 0) * 1000 }, tubsN * 1000)
+    : null;
+  const tubsTooHeavy = avoidableG !== null && avoidableG < -0.5;
   const enrolN = Number(enrolment) || 0;
   const portN = Number(portions) || 0;
   const w = logWarnings({ preKg: preN || 0, postKg: postN || 0, enrolment: enrolN });
@@ -170,7 +177,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
               {" "}
               Your numbers are still here. Move closer to Wi-Fi or try again. Still no signal? Write{" "}
               <strong>
-                {pre || "—"} kg / {post || "—"} kg
+                {pre || "—"} kg / {post || "—"} kg / {tubs || "—"} kg
               </strong>{" "}
               on the paper sheet and add it later from History.
             </span>
@@ -255,7 +262,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           setConfirmed(false);
         }}
         error={fe?.preKg}
-        hint="Prep scraps, overcooked and unsold food. Weigh before service ends."
+        hint="The whole kitchen bin and its small tub: trimmings, spoiled food and food not served or sold."
       />
       <KgInput
         id="postKg"
@@ -267,11 +274,12 @@ export function LogForm({ d }: { d: LogDefaults }) {
           setConfirmed(false);
         }}
         error={fe?.postKg}
+        hint="The whole plate bin and its small tub: everything left on plates and trays."
       />
 
       {split ? (
         <fieldset className="grid grid-cols-2 gap-3 rounded-2xl border border-line bg-white p-3">
-          <legend className="px-1 text-[13px] font-semibold">Plate waste by type (optional)</legend>
+          <legend className="px-1 text-[13px] font-semibold">Post-consumer (plate) waste by type (optional)</legend>
           <KgInput id="postStapleKg" label="Staple (rice)" value={staple} onChange={setStaple} error={fe?.postStapleKg} />
           <KgInput id="postVegKg" label="Vegetable" value={veg} onChange={setVeg} error={fe?.postVegKg} />
           <KgInput id="postProteinKg" label="Protein" value={protein} onChange={setProtein} error={fe?.postProteinKg} />
@@ -282,6 +290,35 @@ export function LogForm({ d }: { d: LogDefaults }) {
           + Split by staple / vegetable / protein / other (optional)
         </button>
       )}
+
+      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-3">
+        <KgInput
+          id="tubsKg"
+          label="Peels, bones and shells only (unavoidable)"
+          value={tubs}
+          onChange={setTubs}
+          error={
+            tubsTooHeavy
+              ? "Peels, bones and shells can't be more than pre-consumer and post-consumer waste together."
+              : avoidableG === null || tubsN < 0
+                ? fe?.tubsKg
+                : undefined
+          }
+          hint="Weigh the two small tubs together, every day. They are already counted above. Enter 0 if there were none."
+        />
+        {avoidableG !== null && !tubsTooHeavy && tubsN >= 0 && (
+          <p className="text-sm" role="status">
+            Avoidable waste, food that could have been eaten:{" "}
+            <strong>
+              {fmtKgFromG(totalG)} − {fmtKgFromG(tubsN * 1000)} = {fmtKgFromG(avoidableG)} kg
+            </strong>
+          </p>
+        )}
+        {/* New tab, so weights already typed here are not lost. */}
+        <a href="/sop#sort" target="_blank" className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold">
+          How do I sort and weigh? (opens a new tab)
+        </a>
+      </div>
 
       <KgInput
         id="inputKg"
@@ -301,7 +338,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           {PATHWAYS.map((p) => (
             <label
               key={p}
-              className={`flex h-12 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] px-3 text-sm font-semibold ${pathway === p ? "border-brand bg-brand-soft text-brand" : "border-field bg-white"}`}
+              className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] px-3 py-1.5 text-sm font-semibold ${pathway === p ? "border-brand bg-brand-soft text-brand" : "border-field bg-white"}`}
             >
               <input
                 type="radio"
@@ -311,11 +348,31 @@ export function LogForm({ d }: { d: LogDefaults }) {
                 onChange={() => setPathway(p)}
                 className="accent-brand"
               />
-              {PATHWAY_LABEL[p]}
+              {p === "bsfl" ? (
+                <span className="leading-tight">
+                  BSFL
+                  <span className="block text-[11px] font-normal text-muted">Black soldier fly larvae</span>
+                </span>
+              ) : (
+                PATHWAY_LABEL[p]
+              )}
             </label>
           ))}
         </div>
         {fe?.pathway && <p className="field-error">{fe.pathway}</p>}
+        <details className="mt-2 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-brand">Which one should I choose?</summary>
+          <ul className="flex flex-col gap-1.5 text-muted-2">
+            <li><strong>Landfill bin:</strong> it went out with the normal rubbish.</li>
+            <li><strong>Aerobic compost:</strong> it went into a compost bin or composting machine.</li>
+            <li><strong>BSFL:</strong> it was fed to black soldier fly larvae.</li>
+            <li><strong>Other:</strong> anything else, or you don&apos;t know.</li>
+          </ul>
+          {/* New tab, so weights already typed here are not lost. */}
+          <a href="/sop/recovery" target="_blank" className="mt-2 inline-flex min-h-11 items-center font-semibold">
+            Where can food waste go? (opens a new tab)
+          </a>
+        </details>
       </fieldset>
 
       <div>
@@ -334,8 +391,8 @@ export function LogForm({ d }: { d: LogDefaults }) {
 
       {showWarn && hasWarning && (
         <div className="alert-warn flex flex-col gap-3" role="alertdialog" aria-label="Check the numbers">
-          {w.preHigh && <p>{pre} kg of kitchen waste is high for one stream.</p>}
-          {w.postHigh && <p>{post} kg of plate waste is high for one stream.</p>}
+          {w.preHigh && <p>{pre} kg of pre-consumer (kitchen) waste is high for one stream.</p>}
+          {w.postHigh && <p>{post} kg of post-consumer (plate) waste is high for one stream.</p>}
           <p>
             Check the bin holds only this school&apos;s waste and the scale shows kg. Over {SOFT_WARN_KG_PER_STREAM} kg per stream is
             a soft warning: you can still save. Over 500 kg is blocked as a likely grams entry.
@@ -387,7 +444,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
 
       <div className="sticky bottom-0 -mx-5 flex items-center justify-between gap-3 border-t border-line bg-white px-5 py-3">
         <div className="text-sm">
-          <span className="text-muted-2">Total </span>
+          <span className="text-muted-2">Total waste </span>
           <span className="num text-lg">{fmtKgFromG(totalG)}</span> kg
           <div className="text-xs text-muted-2">
             <span className="num">{fmtNumber(perCapitaG(totalG, enrolN))}</span> g/student ·{" "}

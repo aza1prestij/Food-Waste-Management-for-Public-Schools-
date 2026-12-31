@@ -91,7 +91,7 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
             <h2 className="text-[15px] font-semibold">Targets</h2>
             <Progress
               value={shareOfTarget(stats.reduction, c.kpiPlateWasteReduction)}
-              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} plate-waste cut (2 terms)`}
+              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} total food waste cut (2 terms)`}
               right={`${fmtPct(stats.reduction)} of ${fmtPct(c.kpiPlateWasteReduction, 0)}`}
             />
             <Progress
@@ -99,6 +99,18 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
               label="SDG 12.3: halve by 2030"
               right={`${fmtPct(stats.reduction)} of ${fmtPct(c.sdg123Reduction2030, 0)}`}
             />
+            <Progress
+              value={shareOfTarget(stats.avoidableReduction, c.kpiPlateWasteReduction)}
+              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} avoidable waste cut`}
+              right={`${fmtPct(stats.avoidableReduction)} of ${fmtPct(c.kpiPlateWasteReduction, 0)}`}
+            />
+            <p className="text-xs text-muted">
+              {s.avoidableDays
+                ? `Avoidable waste: ${fmtNumber(s.avoidableGPerStudentDay)} g / student, ${fmtPct(s.avoidableShare, 0)} of total food waste, from ${s.avoidableDays} of ${s.operatingDays} days.`
+                : "Avoidable waste hasn't been weighed separately in this period."}
+              {stats.avoidableReduction === null &&
+                ` The avoidable waste target needs ${c.ownBaselineMinDays} days with avoidable waste weighed in this school's own baseline period (${stats.avoidableBaselineDays} so far).`}
+            </p>
             <p className="text-xs text-muted-2">FWI index {fmtNumber(stats.fwi)} (baseline = 100)</p>
             {stats.baseline.source === "reference" && (
               <p className="text-xs text-muted">
@@ -108,7 +120,7 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
             )}
           </section>
           <section className="card">
-            <h2 className="text-[15px] font-semibold">Plate waste by type</h2>
+            <h2 className="text-[15px] font-semibold">Post-consumer (plate) waste by type</h2>
             {s.composition ? (
               <>
                 <ul className="mt-3 flex flex-col gap-2 text-sm">
@@ -130,7 +142,7 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
                 </p>
               </>
             ) : (
-              <p className="hint mt-2">No days with a plate-waste split yet.</p>
+              <p className="hint mt-2">No days with this split yet.</p>
             )}
           </section>
         </div>

@@ -62,14 +62,14 @@ export default async function ResultPage({ searchParams }: PageProps<"/log/resul
             <div className="text-xs text-muted">ref {c.baselineGPerPortionDay} g</div>
           </div>
           <div>
-            <div className="text-xs text-muted">Input lost</div>
+            <div className="text-xs text-muted">Share of food wasted</div>
             <div className="font-semibold">{fmtPct(s.inputLoss)}</div>
-            <div className="text-xs text-muted">ref {fmtPct(c.baselineInputLoss)}</div>
+            <div className="text-xs text-muted">{s.inputLoss === null ? "food prepared not entered" : `ref ${fmtPct(c.baselineInputLoss)}`}</div>
           </div>
           <div>
             <div className="text-xs text-muted">Food value</div>
             <div className="font-semibold">{fmtRm(s.rmLossSen)}</div>
-            <div className="text-xs text-muted">at {fmtRm(c.valuePerKgSen)}/kg</div>
+            <div className="text-xs text-muted">{s.avoidableDays ? `avoidable, at ${fmtRm(c.valuePerAvoidableKgSen)}/kg` : `all waste, at ${fmtRm(c.valuePerKgSen)}/kg`}</div>
           </div>
         </div>
         <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-track" aria-hidden="true">
@@ -78,12 +78,24 @@ export default async function ResultPage({ searchParams }: PageProps<"/log/resul
         </div>
         <div className="mt-1.5 flex justify-between text-xs text-muted-2">
           <span>
-            Kitchen {fmtKgFromG(audit.preG)} kg · {fmtPct(s.preShare, 0)}
+            Pre-consumer (kitchen)<br />
+            {fmtKgFromG(audit.preG)} kg · {fmtPct(s.preShare, 0)}
           </span>
-          <span>
-            Plate {fmtKgFromG(audit.postG)} kg · {fmtPct(s.preShare === null ? null : 1 - s.preShare, 0)}
+          <span className="text-right">
+            Post-consumer (plate)<br />
+            {fmtKgFromG(audit.postG)} kg · {fmtPct(s.preShare === null ? null : 1 - s.preShare, 0)}
           </span>
         </div>
+        <p className="mt-3 text-[13px] text-muted-2">
+          {audit.avoidableG === null ? (
+            <>Avoidable waste wasn&apos;t weighed separately, so the ringgit value is an average over all waste.</>
+          ) : (
+            <>
+              <strong>Avoidable waste:</strong> {fmtKgFromG(audit.avoidableG)} kg · {fmtPct(s.avoidableShare, 0)} of total food waste ·{" "}
+              unavoidable {fmtKgFromG(s.unavoidableG)} kg
+            </>
+          )}
+        </p>
       </section>
 
       <section className="rounded-2xl border border-model/30 bg-model-soft p-[18px]">

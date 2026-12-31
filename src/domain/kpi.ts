@@ -21,6 +21,19 @@ export interface BaselineChoice {
 }
 
 /**
+ * Cut in avoidable waste per student against the school's own baseline. There is no
+ * reference fallback: null until the baseline period has enough days with avoidable waste separated.
+ */
+export function avoidableReduction(
+  current: number | null,
+  own: { gPerStudentDay: number | null; days: number } | null,
+  c: Constants = DEFAULT_CONSTANTS,
+): number | null {
+  if (current === null || !own || own.gPerStudentDay === null || own.days < c.ownBaselineMinDays) return null;
+  return kpiProgress(current, own.gPerStudentDay);
+}
+
+/**
  * Which baseline to compare against: the school's own once it has enough audit days
  * in its baseline period, otherwise the Hulu Selangor reference (BRIEF.md §9).
  */
