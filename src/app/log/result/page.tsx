@@ -62,9 +62,9 @@ export default async function ResultPage({ searchParams }: PageProps<"/log/resul
             <div className="text-xs text-muted">ref {c.baselineGPerPortionDay} g</div>
           </div>
           <div>
-            <div className="text-xs text-muted">Input lost</div>
+            <div className="text-xs text-muted">Share of food wasted</div>
             <div className="font-semibold">{fmtPct(s.inputLoss)}</div>
-            <div className="text-xs text-muted">ref {fmtPct(c.baselineInputLoss)}</div>
+            <div className="text-xs text-muted">{s.inputLoss === null ? "food prepared not entered" : `ref ${fmtPct(c.baselineInputLoss)}`}</div>
           </div>
           <div>
             <div className="text-xs text-muted">Food value</div>
