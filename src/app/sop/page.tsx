@@ -5,6 +5,7 @@ import { getSession } from "@/server/auth";
 export const metadata = { title: "Weighing guide" };
 
 const STEPS: [string, string][] = [
+  ["Sort first.", "Keep food apart from packaging and liquids, and kitchen waste apart from plate waste."],
   ["Zero the scale", "with the empty bin on it."],
   ["Weigh kitchen waste", "once the last meal is served."],
   ["Weigh plate waste", "after the final break, scraped into its own bin."],
