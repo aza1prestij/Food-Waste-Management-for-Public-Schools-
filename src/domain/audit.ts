@@ -148,6 +148,14 @@ export function summarise(audits: readonly AuditRecord[], c: Constants = DEFAULT
   };
 }
 
+/**
+ * Avoidable waste from what staff actually weigh: everything in both bins, less the tubs of
+ * peels, bones and shells. Same split as Kasavan et al. (2021): total = avoidable + unavoidable.
+ * null when the tubs were not weighed that day.
+ */
+export const avoidableFromTubsG = (day: Pick<AuditRecord, "preG" | "postG">, tubsG: number | null): number | null =>
+  tubsG === null ? null : totalOf(day) - tubsG;
+
 export interface LogWarnings {
   preHigh: boolean;
   postHigh: boolean;

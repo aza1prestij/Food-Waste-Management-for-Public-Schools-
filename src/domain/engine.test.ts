@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isAct672State } from "./act672";
-import { logWarnings, mondayOf, summarise, weeklyTrend, type AuditRecord } from "./audit";
+import { avoidableFromTubsG, logWarnings, mondayOf, summarise, weeklyTrend, type AuditRecord } from "./audit";
 import { addDays, dateRange, isSchoolBreak, isWeekday, kpmGroup, operatingDays, weekendDays } from "./calendar";
 import { DEFAULT_CONSTANTS } from "./constants";
 import {
@@ -168,6 +168,12 @@ describe("summarise", () => {
     expect(s.avoidableShare).toBeCloseTo(4000 / 19400, 5);
     expect(s.rmLossSen).toBe(1892 + 1872 + 0);
     expect(s.rmLossAnnualisedSen).toBeGreaterThan(0);
+  });
+
+  it("gets avoidable waste by taking the peels, bones and shells tubs off the total", () => {
+    // Kasavan et al. (2021): 101.3 kg a day less 59.9 kg unavoidable is 41.4 kg avoidable.
+    expect(avoidableFromTubsG({ preG: 48400, postG: 52900 }, 59900)).toBe(41400);
+    expect(avoidableFromTubsG(day(), null)).toBeNull();
   });
 
   it("returns nulls for an empty period", () => {

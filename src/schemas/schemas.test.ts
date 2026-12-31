@@ -25,14 +25,16 @@ describe("AuditInput", () => {
     const r = AuditInput.parse({ ...base, postStapleKg: "2.5", postVegKg: "", postProteinKg: "", postOtherKg: "" });
     expect(r).toMatchObject({ postStapleG: 2500, postVegG: null, postProteinG: null, postOtherG: null });
   });
-  it("takes avoidable waste as optional, zero allowed, never above the day's total", () => {
-    expect(AuditInput.parse({ ...base, avoidableKg: "" }).avoidableG).toBeNull();
-    expect(AuditInput.parse({ ...base, avoidableKg: "0" }).avoidableG).toBe(0);
-    expect(AuditInput.parse({ ...base, avoidableKg: "9.7" }).avoidableG).toBe(9700);
-    const r = AuditInput.safeParse({ ...base, avoidableKg: "9.8" });
-    expect(r.error?.issues[0]?.path).toEqual(["avoidableKg"]);
-    expect(AuditInput.parse({ ...base, preKg: "400", postKg: "400", avoidableKg: "600" }).avoidableG).toBe(600000);
-    expect(AuditInput.safeParse({ ...base, avoidableKg: "-1" }).success).toBe(false);
+  it("works out avoidable waste from the peels, bones and shells tubs", () => {
+    // Kitchen 4.6 + plate 5.1 = 9.7 kg in the base form.
+    expect(AuditInput.parse({ ...base, tubsKg: "" }).avoidableG).toBeNull();
+    expect(AuditInput.parse({ ...base, tubsKg: "5.7" }).avoidableG).toBe(4000);
+    expect(AuditInput.parse({ ...base, tubsKg: "0" }).avoidableG).toBe(9700);
+    expect(AuditInput.parse({ ...base, tubsKg: "9.7" }).avoidableG).toBe(0);
+    const r = AuditInput.safeParse({ ...base, tubsKg: "9.8" });
+    expect(r.error?.issues[0]?.path).toEqual(["tubsKg"]);
+    expect(AuditInput.parse({ ...base, preKg: "400", postKg: "400", tubsKg: "600" }).avoidableG).toBe(200000);
+    expect(AuditInput.safeParse({ ...base, tubsKg: "-1" }).success).toBe(false);
   });
   it("rejects negative kg", () => {
     expect(AuditInput.safeParse({ ...base, preKg: "-1" }).success).toBe(false);

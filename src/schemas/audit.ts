@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PATHWAYS } from "@/domain/audit";
+import { avoidableFromTubsG, PATHWAYS } from "@/domain/audit";
 import { HARD_CAP_KG_PER_STREAM } from "@/domain/constants";
 import {
   formBoolean,
@@ -25,8 +25,8 @@ export const AuditInput = z
     postVegKg: optionalKgField("Vegetable"),
     postProteinKg: optionalKgField("Protein"),
     postOtherKg: optionalKgField("Other"),
-    /** Avoidable part of both streams together, so up to twice the per-stream cap. */
-    avoidableKg: optionalKgField("Avoidable waste", HARD_CAP_KG_PER_STREAM * 2),
+    /** Peels, bones and shells from both bins together, so up to twice the per-stream cap. */
+    tubsKg: optionalKgField("Peels, bones and shells", HARD_CAP_KG_PER_STREAM * 2),
     inputKg: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().min(0).max(5000).optional()),
     pathway: z.enum(PATHWAYS, { error: "Choose where the waste went." }),
     enrolment: positiveInt("Enrolment"),
@@ -45,9 +45,9 @@ export const AuditInput = z
     (a) => (a.postStapleKg ?? 0) + (a.postVegKg ?? 0) + (a.postProteinKg ?? 0) + (a.postOtherKg ?? 0) <= a.postKg + 1e-9,
     { error: "The plate-waste split adds up to more than the plate-waste total.", path: ["postStapleKg"] },
   )
-  .refine((a) => (a.avoidableKg ?? 0) <= a.preKg + a.postKg + 1e-9, {
-    error: "Avoidable waste can't be more than kitchen and plate waste together.",
-    path: ["avoidableKg"],
+  .refine((a) => toGrams(a.tubsKg ?? 0) <= toGrams(a.preKg) + toGrams(a.postKg), {
+    error: "Peels, bones and shells can't be more than kitchen and plate waste together.",
+    path: ["tubsKg"],
   })
   .transform((a) => ({
     schoolId: a.schoolId,
@@ -58,7 +58,7 @@ export const AuditInput = z
     postVegG: toGramsOrNull(a.postVegKg),
     postProteinG: toGramsOrNull(a.postProteinKg),
     postOtherG: toGramsOrNull(a.postOtherKg),
-    avoidableG: toGramsOrNull(a.avoidableKg),
+    avoidableG: avoidableFromTubsG({ preG: toGrams(a.preKg), postG: toGrams(a.postKg) }, toGramsOrNull(a.tubsKg)),
     inputG: toGramsOrNull(a.inputKg),
     pathway: a.pathway,
     enrolment: a.enrolment,

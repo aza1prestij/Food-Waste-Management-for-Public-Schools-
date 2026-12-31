@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { logWarnings, PATHWAYS, type Pathway } from "@/domain/audit";
+import { avoidableFromTubsG, logWarnings, PATHWAYS, type Pathway } from "@/domain/audit";
 import { DEFAULT_CONSTANTS, SOFT_WARN_KG_PER_STREAM } from "@/domain/constants";
 import { fmtDate, fmtKgFromG, fmtNumber } from "@/domain/format";
 import { perCapitaG, perPortionG } from "@/domain/metrics";
@@ -33,7 +33,7 @@ export interface LogDefaults {
     vegKg: string;
     proteinKg: string;
     otherKg: string;
-    avoidableKg: string;
+    tubsKg: string;
     inputKg: string;
     pathway: Pathway;
     enrolment: number;
@@ -109,7 +109,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const [veg, setVeg] = useState(e?.vegKg ?? "");
   const [protein, setProtein] = useState(e?.proteinKg ?? "");
   const [other, setOther] = useState(e?.otherKg ?? "");
-  const [avoidable, setAvoidable] = useState(e?.avoidableKg ?? "");
+  const [tubs, setTubs] = useState(e?.tubsKg ?? "");
   const [input, setInput] = useState(e?.inputKg ?? "");
   const [pathway, setPathway] = useState<Pathway>(e?.pathway ?? d.pathway);
   const [enrolment, setEnrolment] = useState(String(e?.enrolment ?? d.enrolment));
@@ -124,6 +124,11 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const preN = num(pre);
   const postN = num(post);
   const totalG = (Number.isFinite(preN) ? preN : 0) * 1000 + (Number.isFinite(postN) ? postN : 0) * 1000;
+  const tubsN = num(tubs);
+  const avoidableG = Number.isFinite(tubsN)
+    ? avoidableFromTubsG({ preG: (preN || 0) * 1000, postG: (postN || 0) * 1000 }, tubsN * 1000)
+    : null;
+  const tubsTooHeavy = avoidableG !== null && avoidableG < -0.5;
   const enrolN = Number(enrolment) || 0;
   const portN = Number(portions) || 0;
   const w = logWarnings({ preKg: preN || 0, postKg: postN || 0, enrolment: enrolN });
@@ -257,7 +262,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           setConfirmed(false);
         }}
         error={fe?.preKg}
-        hint="Trimmings, spoiled food and food not served or sold. Weigh once the last meal is served."
+        hint="The whole kitchen bin and its small tub: trimmings, spoiled food and food not served or sold."
       />
       <KgInput
         id="postKg"
@@ -269,6 +274,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           setConfirmed(false);
         }}
         error={fe?.postKg}
+        hint="The whole plate bin and its small tub: everything left on plates and trays."
       />
 
       {split ? (
@@ -285,18 +291,38 @@ export function LogForm({ d }: { d: LogDefaults }) {
         </button>
       )}
 
-      <KgInput
-        id="avoidableKg"
-        label={
-          <>
-            Of this, avoidable waste <span className="font-normal text-muted">(optional)</span>
-          </>
-        }
-        value={avoidable}
-        onChange={setAvoidable}
-        error={fe?.avoidableKg}
-        hint="From both bins: food that could have been eaten, even if spoiled. Leave out peels, bones and shells. Leave blank if not separated."
-      />
+      <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-3">
+        <KgInput
+          id="tubsKg"
+          label={
+            <>
+              Peels, bones and shells only <span className="font-normal text-muted">(optional)</span>
+            </>
+          }
+          value={tubs}
+          onChange={setTubs}
+          error={
+            tubsTooHeavy
+              ? "Peels, bones and shells can't be more than kitchen and plate waste together."
+              : avoidableG === null || tubsN < 0
+                ? fe?.tubsKg
+                : undefined
+          }
+          hint="Weigh the two small tubs together. They are already counted above. Leave blank if you didn't sort today."
+        />
+        {avoidableG !== null && !tubsTooHeavy && tubsN >= 0 && (
+          <p className="text-sm" role="status">
+            Avoidable waste, food that could have been eaten:{" "}
+            <strong>
+              {fmtKgFromG(totalG)} − {fmtKgFromG(tubsN * 1000)} = {fmtKgFromG(avoidableG)} kg
+            </strong>
+          </p>
+        )}
+        {/* New tab, so weights already typed here are not lost. */}
+        <a href="/sop#sort" target="_blank" className="inline-flex min-h-11 items-center self-start text-[13px] font-semibold">
+          How do I sort and weigh? (opens a new tab)
+        </a>
+      </div>
 
       <KgInput
         id="inputKg"

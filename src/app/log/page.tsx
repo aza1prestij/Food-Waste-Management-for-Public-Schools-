@@ -43,7 +43,7 @@ export default async function LogPage({ searchParams }: PageProps<"/log">) {
             vegKg: kg(existing.postVegG),
             proteinKg: kg(existing.postProteinG),
             otherKg: kg(existing.postOtherG),
-            avoidableKg: kg(existing.avoidableG),
+            tubsKg: kg(existing.avoidableG === null ? null : existing.preG + existing.postG - existing.avoidableG),
             inputKg: kg(existing.inputG),
             pathway: existing.pathway,
             enrolment: existing.enrolmentSnapshot,
