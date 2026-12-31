@@ -128,8 +128,6 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const avoidableG = Number.isFinite(tubsN)
     ? avoidableFromTubsG({ preG: (preN || 0) * 1000, postG: (postN || 0) * 1000 }, tubsN * 1000)
     : null;
-  // An entry saved before this weight was needed can still be corrected without inventing one.
-  const tubsNotWeighed = !!e && e.tubsKg === "" && overwrite && date === d.auditDate;
   const tubsTooHeavy = avoidableG !== null && avoidableG < -0.5;
   const enrolN = Number(enrolment) || 0;
   const portN = Number(portions) || 0;
@@ -168,7 +166,6 @@ export function LogForm({ d }: { d: LogDefaults }) {
       <input type="hidden" name="schoolId" value={d.schoolId} />
       <input type="hidden" name="overwrite" value={overwrite ? "true" : "false"} />
       <input type="hidden" name="expectedVersion" value={version} />
-      <input type="hidden" name="tubsNotWeighed" value={tubsNotWeighed ? "true" : "false"} />
       <input type="hidden" name="enrolment" value={enrolment} />
       <input type="hidden" name="portions" value={portions} />
 
@@ -307,11 +304,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
                 ? fe?.tubsKg
                 : undefined
           }
-          hint={
-            tubsNotWeighed
-              ? "This day was saved without this weight. Leave it blank if you don't have it."
-              : "Weigh the two small tubs together, every day. They are already counted above. Enter 0 if there were none."
-          }
+          hint="Weigh the two small tubs together, every day. They are already counted above. Enter 0 if there were none."
         />
         {avoidableG !== null && !tubsTooHeavy && tubsN >= 0 && (
           <p className="text-sm" role="status">

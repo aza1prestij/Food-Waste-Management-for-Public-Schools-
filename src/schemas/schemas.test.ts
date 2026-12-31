@@ -36,11 +36,9 @@ describe("AuditInput", () => {
     expect(AuditInput.parse({ ...base, preKg: "400", postKg: "400", tubsKg: "600" }).avoidableG).toBe(200000);
     expect(AuditInput.safeParse({ ...base, tubsKg: "-1" }).success).toBe(false);
   });
-  it("needs the peels, bones and shells weight every day, except on entries saved without it", () => {
+  it("needs the peels, bones and shells weight every day", () => {
     const r = AuditInput.safeParse({ ...base, tubsKg: "" });
     expect(r.error?.issues[0]?.path).toEqual(["tubsKg"]);
-    expect(AuditInput.safeParse({ ...base, tubsKg: "", tubsNotWeighed: "false" }).success).toBe(false);
-    expect(AuditInput.parse({ ...base, tubsKg: "", tubsNotWeighed: "true" }).avoidableG).toBeNull();
   });
   it("rejects negative kg", () => {
     expect(AuditInput.safeParse({ ...base, preKg: "-1" }).success).toBe(false);
