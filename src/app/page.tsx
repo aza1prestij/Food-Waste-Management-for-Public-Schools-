@@ -123,7 +123,7 @@ export default async function HomePage() {
             <div className="tile">
               <div className="text-[13px] text-muted-2">Food value lost (term)</div>
               <div className="mt-1 font-semibold">{fmtRm(s.rmLossSen)}</div>
-              <div className="text-[13px] text-muted-2">at {fmtRm(c.valuePerKgSen)} / kg</div>
+              <div className="text-[13px] text-muted-2">{s.edibleDays ? `edible part known on ${s.edibleDays} of ${s.operatingDays} days` : `at ${fmtRm(c.valuePerKgSen)} / kg`}</div>
             </div>
             <div className="tile">
               <div className="text-[13px] text-muted-2">Diverted to compost</div>

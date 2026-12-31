@@ -99,6 +99,18 @@ export default async function SchoolDashboardPage({ params, searchParams }: Page
               label="SDG 12.3: halve by 2030"
               right={`${fmtPct(stats.reduction)} of ${fmtPct(c.sdg123Reduction2030, 0)}`}
             />
+            <Progress
+              value={shareOfTarget(stats.edibleReduction, c.kpiPlateWasteReduction)}
+              label={`${fmtPct(c.kpiPlateWasteReduction, 0)} edible (avoidable) waste cut`}
+              right={`${fmtPct(stats.edibleReduction)} of ${fmtPct(c.kpiPlateWasteReduction, 0)}`}
+            />
+            <p className="text-xs text-muted">
+              {s.edibleDays
+                ? `Edible food: ${fmtNumber(s.edibleGPerStudentDay)} g / student, ${fmtPct(s.edibleShare, 0)} of waste, from ${s.edibleDays} of ${s.operatingDays} days.`
+                : "Edible food hasn't been weighed separately in this period."}
+              {stats.edibleReduction === null &&
+                ` The edible target needs ${c.ownBaselineMinDays} days with edible food weighed in this school's own baseline period (${stats.edibleBaselineDays} so far).`}
+            </p>
             <p className="text-xs text-muted-2">FWI index {fmtNumber(stats.fwi)} (baseline = 100)</p>
             {stats.baseline.source === "reference" && (
               <p className="text-xs text-muted">

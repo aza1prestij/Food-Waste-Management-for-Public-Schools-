@@ -43,7 +43,7 @@ export default async function CohortPage({ searchParams }: PageProps<"/dashboard
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Cohort g / student / day" value={fmtNumber(s.gPerStudentDay)} note="Σ grams ÷ Σ enrolment-days" />
         <Stat label="FWI index" value={fmtNumber(d.fwi)} note="Reference = 100 · target 50 by 2030" />
-        <Stat label={`Food value lost (${period.label.toLowerCase()})`} value={fmtRm(s.rmLossSen, 0)} note={`at ${fmtRm(c.valuePerKgSen)} / kg`} />
+        <Stat label={`Food value lost (${period.label.toLowerCase()})`} value={fmtRm(s.rmLossSen, 0)} note={s.edibleDays ? `${fmtRm(c.valuePerEdibleKgSen)} / kg edible, or ${fmtRm(c.valuePerKgSen)} / kg if not separated` : `at ${fmtRm(c.valuePerKgSen)} / kg`} />
         <Stat label="Logging completeness" value={fmtPct(d.completeness, 0)} note="Pilot goal ≥ 80% of school days" />
       </div>
 

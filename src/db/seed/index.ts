@@ -121,6 +121,8 @@ async function main() {
             postVegG: hasSplit ? veg : null,
             postProteinG: hasSplit ? protein : null,
             postOtherG: hasSplit ? postG - staple - veg - protein : null,
+            // First ten days, then Fridays: 41% edible, the Hulu Selangor share (41.4 of 101.3 kg).
+            edibleG: d < 10 || new Date(`${auditDate}T00:00:00Z`).getUTCDay() === 5 ? Math.round(totalG * 0.41) : null,
             inputG: rand() < 0.4 ? Math.round(totalG / (0.174 * jitter(0.1))) : null,
             pathway: diverts ? (recovery === "bsfl" ? ("bsfl" as const) : ("aerobic_compost" as const)) : ("landfill" as const),
             enrolmentSnapshot: enrolment,

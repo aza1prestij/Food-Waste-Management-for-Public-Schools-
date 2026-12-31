@@ -25,6 +25,7 @@ Status as of 4 Dec 2026, when the first real build was made. "Accepted" means th
 | ADR-018 | Act 672 status is per school: defaults from the state, can be overridden. Selangor is adopting the Act council by council (Cabinet approval Jul 2026) | Accepted (new) | `SchoolFields.act672`, `act672.ts` |
 | ADR-020 | "Expected school days" exclude the KPM 2027 term breaks for the school's group (A: Kedah, Kelantan, Terengganu; B: others). Dates from the KPM circular of 2 Oct 2026, as reported by multiple sites | Accepted (new) | `SCHOOL_BREAKS` in `calendar.ts` |
 | ADR-019 | Pilot cohort starts with the 2027 school session (4 Jan 2027, KPM calendar) | Accepted (new) | production cohort |
+| ADR-021 | Edible (avoidable) waste is one optional daily weight across both bins; blank means "not separated". Days with it are valued at RM4.73 per edible kg, because the study's RM195.78 covers only 41.4 kg of edible food; other days keep the RM1.93 average over all waste. The edible target compares with the school's own baseline only (10 edible days), with no reference fallback | Accepted (new) | `summarise()`, `edibleReduction()`, `drizzle/0001_edible_waste.sql` |
 
 ## Still open
 

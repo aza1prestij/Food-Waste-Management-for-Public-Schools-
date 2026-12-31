@@ -1,9 +1,9 @@
 // A day's audit as the engine sees it, plus period roll-ups (ARCHITECTURE.md §6.2 aggregate).
 import { DEFAULT_CONSTANTS, GRAMS_PROMPT_MULTIPLE, SOFT_WARN_KG_PER_STREAM, type Constants } from "./constants";
-import { annualiseSen, foodValueLostSen } from "./economics";
+import { annualiseSen, edibleValueLostSen, foodValueLostSen } from "./economics";
 import { co2eTonnes, co2eTonnesPerYear, methaneAvoidedM3, methanePotentialM3 } from "./methane";
 import { annualisePerStudentKg, diversionRate, inputLossRatio, perCapitaG, perPortionG } from "./metrics";
-import { ratio, type Sen } from "./units";
+import { ratio, sen, type Sen } from "./units";
 
 export const PATHWAYS = ["landfill", "aerobic_compost", "bsfl", "other"] as const;
 export type Pathway = (typeof PATHWAYS)[number];
@@ -19,6 +19,8 @@ export interface AuditRecord {
   postVegG: number | null;
   postProteinG: number | null;
   postOtherG: number | null;
+  /** Edible part of preG + postG; null when it was not separated that day. */
+  edibleG: number | null;
   inputG: number | null;
   pathway: Pathway;
   /** Snapshots in force that day (ARCHITECTURE.md §7.3). */
@@ -52,6 +54,13 @@ export interface Summary {
   diversionRate: number | null;
   /** Shares 0–1 of the split plate waste, or null when no day had a split. */
   composition: Composition | null;
+  /** Edible (avoidable) waste, from the days it was weighed separately only. */
+  edibleDays: number;
+  edibleG: number;
+  edibleGPerStudentDay: number | null;
+  /** Edible share of all waste on those days. */
+  edibleShare: number | null;
+  /** Edible days at the edible value per kg; other days at the average over all waste. */
   rmLossSen: Sen;
   rmLossAnnualisedSen: Sen | null;
   ch4M3: number;
@@ -95,6 +104,13 @@ export function summarise(audits: readonly AuditRecord[], c: Constants = DEFAULT
     composition = { staple: s / all, veg: v / all, protein: p / all, other: o / all, daysWithSplit: split.length };
   }
 
+  const withEdible = audits.filter((a) => a.edibleG !== null);
+  const edibleG = sum(withEdible.map((a) => a.edibleG ?? 0));
+  const edibleTotalG = sum(withEdible.map(totalOf));
+  const unsortedG = totalG - edibleTotalG;
+  const valueOf = (edible: number, unsorted: number): Sen =>
+    sen(edibleValueLostSen(edible, c) + foodValueLostSen(unsorted, c));
+
   const gPerStudentDay = perCapitaG(totalG, enrolmentDays);
   const ch4M3 = methanePotentialM3(landfilledG, c);
   const perDayG = ratio(totalG, days);
@@ -116,8 +132,12 @@ export function summarise(audits: readonly AuditRecord[], c: Constants = DEFAULT
     preShare: ratio(preG, totalG),
     diversionRate: diversionRate(divertedG, totalG),
     composition,
-    rmLossSen: foodValueLostSen(totalG, c),
-    rmLossAnnualisedSen: perDayG === null ? null : annualiseSen(foodValueLostSen(perDayG, c), c),
+    edibleDays: withEdible.length,
+    edibleG,
+    edibleGPerStudentDay: perCapitaG(edibleG, sum(withEdible.map((a) => a.enrolment))),
+    edibleShare: ratio(edibleG, edibleTotalG),
+    rmLossSen: valueOf(edibleG, unsortedG),
+    rmLossAnnualisedSen: perDayG === null ? null : annualiseSen(valueOf(edibleG / days, unsortedG / days), c),
     ch4M3,
     co2eT: co2eTonnes(ch4M3, c),
     co2eTPerYear: days ? co2eTonnesPerYear(ch4M3 / days, c) : null,

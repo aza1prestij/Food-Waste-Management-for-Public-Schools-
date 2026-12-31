@@ -7,6 +7,7 @@ import {
   annualiseSen,
   breakEvenKg,
   compostYield,
+  edibleValueLostSen,
   foodValueLostSen,
   netMarginSen,
   perSchoolAnnualSen,
@@ -24,7 +25,7 @@ import {
   fmtRm,
   weekdayShort,
 } from "./format";
-import { chooseBaseline, fwiIndex, kpiProgress, shareOfTarget } from "./kpi";
+import { chooseBaseline, edibleReduction, fwiIndex, kpiProgress, shareOfTarget } from "./kpi";
 import { co2eTonnes, methaneAvoidedM3 } from "./methane";
 import { diversionRate, inputLossRatio, perCapitaG, perPortionG, preConsumerShare } from "./metrics";
 import { gramsToKg, kgToGrams, ratio, senToRm } from "./units";
@@ -37,6 +38,7 @@ const day = (over: Partial<AuditRecord> = {}): AuditRecord => ({
   postVegG: null,
   postProteinG: null,
   postOtherG: null,
+  edibleG: null,
   inputG: null,
   pathway: "landfill",
   enrolment: 830,
@@ -113,6 +115,19 @@ describe("kpi", () => {
   });
 });
 
+describe("edible waste target", () => {
+  it("needs ten edible days in the school's own baseline and never uses the reference", () => {
+    expect(edibleReduction(4, { gPerStudentDay: 5, days: 10 })).toBeCloseTo(0.2, 5);
+    expect(edibleReduction(4, { gPerStudentDay: 5, days: 9 })).toBeNull();
+    expect(edibleReduction(4, { gPerStudentDay: null, days: 12 })).toBeNull();
+    expect(edibleReduction(4, null)).toBeNull();
+    expect(edibleReduction(null, { gPerStudentDay: 5, days: 10 })).toBeNull();
+  });
+  it("values edible waste at RM4.73/kg", () => {
+    expect(edibleValueLostSen(1000)).toBe(473);
+  });
+});
+
 describe("summarise", () => {
   it("is Σ grams ÷ Σ enrolment-days, not an average of averages", () => {
     const s = summarise([day({ enrolment: 100, preG: 1000, postG: 0 }), day({ enrolment: 900, preG: 9000, postG: 0 })]);
@@ -140,6 +155,20 @@ describe("summarise", () => {
     expect(s.kgPerStudentYear).toBeCloseTo(2.22, 2);
   });
 
+  it("reports edible waste only from days it was separated, and values it at the edible rate", () => {
+    const s = summarise([
+      day({ edibleG: 4000, enrolment: 800 }),
+      day({ auditDate: "2026-12-02", enrolment: 1000 }),
+      day({ auditDate: "2026-12-01", edibleG: 0, enrolment: 200 }),
+    ]);
+    expect(s.edibleDays).toBe(2);
+    expect(s.edibleG).toBe(4000);
+    expect(s.edibleGPerStudentDay).toBe(4);
+    expect(s.edibleShare).toBeCloseTo(4000 / 19400, 5);
+    expect(s.rmLossSen).toBe(1892 + 1872 + 0);
+    expect(s.rmLossAnnualisedSen).toBeGreaterThan(0);
+  });
+
   it("returns nulls for an empty period", () => {
     const s = summarise([]);
     expect(s.gPerStudentDay).toBeNull();
@@ -149,6 +178,9 @@ describe("summarise", () => {
     expect(s.co2eTPerYear).toBeNull();
     expect(s.composition).toBeNull();
     expect(s.inputLoss).toBeNull();
+    expect(s.edibleDays).toBe(0);
+    expect(s.edibleGPerStudentDay).toBeNull();
+    expect(s.edibleShare).toBeNull();
   });
 });
 

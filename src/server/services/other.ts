@@ -160,6 +160,11 @@ export const EXPORT_COLUMNS = [
   "method_notes",
   "constants_version",
   "generated_at",
+  // Added in 2026.12-2; kept last so existing column positions don't move.
+  "edible_kg",
+  "edible_days",
+  "edible_share",
+  "edible_kg_per_capita_day",
 ] as const;
 /** Modelled (theoretical) columns, highlighted in the UI. */
 export const MODELLED_COLUMNS = new Set(["ch4_m3_potential", "co2e_t_potential", "ch4_m3_avoided"]);
@@ -194,6 +199,11 @@ export async function buildExport(
     const sm = summarise(audits.filter((a) => a.schoolId === s.id).map(toRecord));
     const notes: string[] = ["Direct weighing, pre- and post-consumer streams."];
     if (sm.operatingDays < c.ownBaselineMinDays) notes.push(`Fewer than ${c.ownBaselineMinDays} audit days.`);
+    notes.push(
+      sm.edibleDays
+        ? `Edible waste separated on ${sm.edibleDays} of ${sm.operatingDays} days; those days valued at RM${(c.valuePerEdibleKgSen / 100).toFixed(2)}/kg edible, others at RM${(c.valuePerKgSen / 100).toFixed(2)}/kg of all waste.`
+        : `Edible waste not separated; valued at RM${(c.valuePerKgSen / 100).toFixed(2)}/kg of all waste.`,
+    );
     notes.push(`CH4 modelled: L0 ${c.l0M3PerMg} m3/Mg, GWP ${c.gwpCh4}, ${c.schoolDaysPerYear} d/yr; landfill pathway only.`);
     return {
       school_id: s.id,
@@ -227,6 +237,10 @@ export async function buildExport(
       method_notes: notes.join(" "),
       constants_version: CONSTANTS_VERSION,
       generated_at: generatedAt,
+      edible_kg: sm.edibleDays ? r(sm.edibleG / 1000, 3) : null,
+      edible_days: sm.edibleDays,
+      edible_share: r(sm.edibleShare, 4),
+      edible_kg_per_capita_day: r(sm.edibleGPerStudentDay === null ? null : sm.edibleGPerStudentDay / 1000, 6),
     };
   });
 

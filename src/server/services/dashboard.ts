@@ -4,7 +4,7 @@ import { db, schema } from "@/db/client";
 import { summarise, weeklyTrend, type Summary, type WeekPoint } from "@/domain/audit";
 import { addDays, operatingDays } from "@/domain/calendar";
 import { DEFAULT_CONSTANTS } from "@/domain/constants";
-import { chooseBaseline, fwiIndex, kpiProgress, type BaselineChoice } from "@/domain/kpi";
+import { chooseBaseline, edibleReduction, fwiIndex, kpiProgress, type BaselineChoice } from "@/domain/kpi";
 import { todayInMalaysia } from "@/schemas/common";
 import { assertCanReadSchool, listVisibleSchools, type School } from "../access";
 import type { Session } from "../auth";
@@ -35,6 +35,9 @@ export interface SchoolStats {
   reduction: number | null;
   fwi: number | null;
   ownBaselineDays: number;
+  /** Cut in edible waste vs the school's own baseline; null until that baseline has enough edible days. */
+  edibleReduction: number | null;
+  edibleBaselineDays: number;
 }
 
 /** Period stats for one school. `allRows` may reach back further to cover its own baseline period. */
@@ -44,10 +47,13 @@ function statsFor(school: School, allRows: AuditRow[], period: Period, today: st
   const summary = summarise(records);
   let ownBaselineDays = 0;
   let own: { gPerStudentDay: number | null; days: number } | null = null;
+  let ownEdible: { gPerStudentDay: number | null; days: number } | null = null;
   if (school.baselineStart && school.baselineEnd) {
     const base = all.filter((r) => r.auditDate >= school.baselineStart! && r.auditDate <= school.baselineEnd!);
     ownBaselineDays = base.length;
-    own = { gPerStudentDay: summarise(base).gPerStudentDay, days: base.length };
+    const b = summarise(base);
+    own = { gPerStudentDay: b.gPerStudentDay, days: base.length };
+    ownEdible = { gPerStudentDay: b.edibleGPerStudentDay, days: b.edibleDays };
   }
   const baseline = chooseBaseline(own);
   const current = summary.gPerStudentDay;
@@ -61,6 +67,8 @@ function statsFor(school: School, allRows: AuditRow[], period: Period, today: st
     reduction: current === null ? null : kpiProgress(current, baseline.gPerStudentDay),
     fwi: current === null ? null : fwiIndex(current, baseline.gPerStudentDay),
     ownBaselineDays,
+    edibleReduction: edibleReduction(summary.edibleGPerStudentDay, ownEdible),
+    edibleBaselineDays: ownEdible?.days ?? 0,
   };
 }
 

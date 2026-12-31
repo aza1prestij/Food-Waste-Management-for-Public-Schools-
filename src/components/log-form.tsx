@@ -33,6 +33,7 @@ export interface LogDefaults {
     vegKg: string;
     proteinKg: string;
     otherKg: string;
+    edibleKg: string;
     inputKg: string;
     pathway: Pathway;
     enrolment: number;
@@ -108,6 +109,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
   const [veg, setVeg] = useState(e?.vegKg ?? "");
   const [protein, setProtein] = useState(e?.proteinKg ?? "");
   const [other, setOther] = useState(e?.otherKg ?? "");
+  const [edible, setEdible] = useState(e?.edibleKg ?? "");
   const [input, setInput] = useState(e?.inputKg ?? "");
   const [pathway, setPathway] = useState<Pathway>(e?.pathway ?? d.pathway);
   const [enrolment, setEnrolment] = useState(String(e?.enrolment ?? d.enrolment));
@@ -255,7 +257,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           setConfirmed(false);
         }}
         error={fe?.preKg}
-        hint="Prep scraps, overcooked and unsold food. Weigh before service ends."
+        hint="Prep scraps, overcooked and unsold food. Weigh once the last meal is served."
       />
       <KgInput
         id="postKg"
@@ -282,6 +284,19 @@ export function LogForm({ d }: { d: LogDefaults }) {
           + Split by staple / vegetable / protein / other (optional)
         </button>
       )}
+
+      <KgInput
+        id="edibleKg"
+        label={
+          <>
+            Of this, edible food <span className="font-normal text-muted">(optional)</span>
+          </>
+        }
+        value={edible}
+        onChange={setEdible}
+        error={fe?.edibleKg}
+        hint="From both bins: food that could have been eaten. Leave out peelings, bones and shells. Leave blank if not separated."
+      />
 
       <KgInput
         id="inputKg"

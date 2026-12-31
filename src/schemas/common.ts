@@ -18,13 +18,13 @@ export const kgField = (label: string) =>
   );
 
 /** Optional kg reading: a blank field means "not recorded". Preprocess must be outermost for that. */
-export const optionalKgField = (label: string) =>
+export const optionalKgField = (label: string, max: number = HARD_CAP_KG_PER_STREAM) =>
   z.preprocess(
     blankToUndefined,
     z.coerce
       .number({ error: `${label}: enter a number in kg.` })
       .min(0, { error: `${label} can't be negative.` })
-      .max(HARD_CAP_KG_PER_STREAM, { error: `${label} over ${HARD_CAP_KG_PER_STREAM} kg is blocked.` })
+      .max(max, { error: `${label} over ${max} kg is blocked.` })
       .optional(),
   );
 

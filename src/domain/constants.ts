@@ -1,13 +1,18 @@
 // Every constant used by the engine, with its source (BRIEF.md §6.2, §10).
 // Bump CONSTANTS_VERSION whenever a value changes; it is written into every export.
 
-export const CONSTANTS_VERSION = "2026.12-1";
+export const CONSTANTS_VERSION = "2026.12-2";
 
 export interface Constants {
   /** Operating school days per year. ADR-005: 190, not 365. */
   schoolDaysPerYear: number;
-  /** Food value lost, sen per kg. RM195.78 / 101.3 kg = RM1.93/kg (Kasavan et al., 2021; LeapSpace extract). */
+  /** Average over all waste, used only when edible waste was not separated. RM195.78 / 101.3 kg = RM1.93/kg (Kasavan et al., 2021; LeapSpace extract). */
   valuePerKgSen: number;
+  /**
+   * Value of edible waste, sen per kg. RM195.78 / 41.4 kg = RM4.73/kg: the study's ringgit figure covers
+   * only the edible food left uneaten (Kasavan et al., 2021, doi 10.1016/j.resconrec.2020.105176).
+   */
+  valuePerEdibleKgSen: number;
   /** Localised ultimate methane potential L0, m³ CH₄ per Mg cooked food waste (Yasim & Buyong, 2023). */
   l0M3PerMg: number;
   /** CH₄ density at STP, kg/m³. */
@@ -35,6 +40,7 @@ export interface Constants {
 export const DEFAULT_CONSTANTS: Readonly<Constants> = Object.freeze({
   schoolDaysPerYear: 190,
   valuePerKgSen: 193,
+  valuePerEdibleKgSen: 473,
   l0M3PerMg: 59.38,
   ch4DensityKgPerM3: 0.717,
   gwpCh4: 25,

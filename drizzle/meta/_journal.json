@@ -8,6 +8,13 @@
       "when": 1796360229798,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798702001867,
+      "tag": "0001_edible_waste",
+      "breakpoints": true
     }
   ]
 }

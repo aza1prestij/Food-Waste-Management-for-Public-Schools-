@@ -214,7 +214,7 @@ The BRIEF v3 §6.3 fixtures (Hulu Selangor cohort, per-school CH₄ 0.6015 m³/d
 |---|---|---|
 | `cohorts` | Pilot district grouping | `id, name, district, start_date` |
 | `schools` | Registry | `id, cohort_id, name, district, state, act672, level, enrolment, avg_daily_portions, recovery_setup, baseline_start, baseline_end` |
-| `waste_audits` | One row per school per operating day | `school_id, audit_date, pre_g, post_g, post_staple_g?, post_veg_g?, post_protein_g?, post_other_g?, input_g?, pathway, enrolment_snapshot, portions_snapshot, notes?, created_by, updated_by, timestamps` |
+| `waste_audits` | One row per school per operating day | `school_id, audit_date, pre_g, post_g, post_staple_g?, post_veg_g?, post_protein_g?, post_other_g?, edible_g?, input_g?, pathway, enrolment_snapshot, portions_snapshot, notes?, created_by, updated_by, timestamps` |
 | `diversion_logs` | Compost / BSFL periods | `school_id, period_start, period_end, method, diverted_g, output_g, sold_g, price_sen_per_kg, operating_cost_sen, created_by` |
 | `memberships` | Role + school/cohort assignment for an auth user | `user_id, role, cohort_id, school_id?` |
 | `audit_events` | Append-only change log | `actor_id, entity, entity_id, action, before, after, at` |
@@ -226,6 +226,7 @@ Users themselves live in Neon Auth; `memberships` links them to our data.
 | Rule | Enforced by |
 |---|---|
 | One audit per school per day | `UNIQUE (school_id, audit_date)` |
+| Edible waste never above kitchen + plate waste | `CHECK (edible_g IS NULL OR edible_g BETWEEN 0 AND pre_g + post_g)` |
 | No negative weights; hard cap 500 kg/stream/day | `CHECK (pre_g BETWEEN 0 AND 500000)` etc. |
 | Plate-waste categories ≤ plate total | `CHECK (coalesce(post_staple_g,0)+… <= post_g)` |
 | Enrolment and portions > 0 | `CHECK (enrolment > 0)`, `CHECK (enrolment_snapshot > 0)` |

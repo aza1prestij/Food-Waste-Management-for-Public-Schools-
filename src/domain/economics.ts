@@ -6,6 +6,10 @@ import { ratio, sen, type Sen } from "./units";
 export const foodValueLostSen = (totalG: number, c: Constants = DEFAULT_CONSTANTS): Sen =>
   sen((totalG * c.valuePerKgSen) / 1000);
 
+/** Food value lost when edible waste was weighed separately, in sen. 4.14 kg × RM4.73 = RM19.58. */
+export const edibleValueLostSen = (edibleG: number, c: Constants = DEFAULT_CONSTANTS): Sen =>
+  sen((edibleG * c.valuePerEdibleKgSen) / 1000);
+
 /** Annualise a per-day amount over operating school days. */
 export const annualiseSen = (perDaySen: number, c: Constants = DEFAULT_CONSTANTS): Sen =>
   sen(perDaySen * c.schoolDaysPerYear);

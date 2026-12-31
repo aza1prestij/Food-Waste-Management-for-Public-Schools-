@@ -25,6 +25,15 @@ describe("AuditInput", () => {
     const r = AuditInput.parse({ ...base, postStapleKg: "2.5", postVegKg: "", postProteinKg: "", postOtherKg: "" });
     expect(r).toMatchObject({ postStapleG: 2500, postVegG: null, postProteinG: null, postOtherG: null });
   });
+  it("takes edible waste as optional, zero allowed, never above the day's total", () => {
+    expect(AuditInput.parse({ ...base, edibleKg: "" }).edibleG).toBeNull();
+    expect(AuditInput.parse({ ...base, edibleKg: "0" }).edibleG).toBe(0);
+    expect(AuditInput.parse({ ...base, edibleKg: "9.7" }).edibleG).toBe(9700);
+    const r = AuditInput.safeParse({ ...base, edibleKg: "9.8" });
+    expect(r.error?.issues[0]?.path).toEqual(["edibleKg"]);
+    expect(AuditInput.parse({ ...base, preKg: "400", postKg: "400", edibleKg: "600" }).edibleG).toBe(600000);
+    expect(AuditInput.safeParse({ ...base, edibleKg: "-1" }).success).toBe(false);
+  });
   it("rejects negative kg", () => {
     expect(AuditInput.safeParse({ ...base, preKg: "-1" }).success).toBe(false);
   });

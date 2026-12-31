@@ -9,6 +9,7 @@ const STEPS: [string, string][] = [
   ["Zero the scale", "with the empty bin on it."],
   ["Weigh kitchen waste", "once the last meal is served."],
   ["Weigh plate waste", "after the final break, scraped into its own bin."],
+  ["Weigh the edible part", "of both bins: food that could have been eaten, without peelings, bones or shells. Do this every day in the baseline, then once a week."],
   ["Read kg, not g.", "Round to one decimal place."],
   ["Log it", "before emptying the bins, with where it went."],
 ];
