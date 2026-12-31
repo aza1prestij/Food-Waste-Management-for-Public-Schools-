@@ -316,7 +316,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
           {PATHWAYS.map((p) => (
             <label
               key={p}
-              className={`flex h-12 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] px-3 text-sm font-semibold ${pathway === p ? "border-brand bg-brand-soft text-brand" : "border-field bg-white"}`}
+              className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-[1.5px] px-3 py-1.5 text-sm font-semibold ${pathway === p ? "border-brand bg-brand-soft text-brand" : "border-field bg-white"}`}
             >
               <input
                 type="radio"
@@ -326,7 +326,14 @@ export function LogForm({ d }: { d: LogDefaults }) {
                 onChange={() => setPathway(p)}
                 className="accent-brand"
               />
-              {PATHWAY_LABEL[p]}
+              {p === "bsfl" ? (
+                <span className="leading-tight">
+                  BSFL
+                  <span className="block text-[11px] font-normal text-muted">Black soldier fly larvae</span>
+                </span>
+              ) : (
+                PATHWAY_LABEL[p]
+              )}
             </label>
           ))}
         </div>
@@ -402,7 +409,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
 
       <div className="sticky bottom-0 -mx-5 flex items-center justify-between gap-3 border-t border-line bg-white px-5 py-3">
         <div className="text-sm">
-          <span className="text-muted-2">Total </span>
+          <span className="text-muted-2">Total waste </span>
           <span className="num text-lg">{fmtKgFromG(totalG)}</span> kg
           <div className="text-xs text-muted-2">
             <span className="num">{fmtNumber(perCapitaG(totalG, enrolN))}</span> g/student ·{" "}
