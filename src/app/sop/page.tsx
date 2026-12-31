@@ -11,7 +11,7 @@ const STEPS: [string, string][] = [
   ["Zero the scale", "with the empty bin and tub on it."],
   ["Weigh the kitchen bin with its tub", "once the last meal is served. This is pre-consumer (kitchen) waste."],
   ["Weigh the plate bin with its tub", "after the final break. This is post-consumer (plate) waste."],
-  ["Weigh the two tubs on their own.", "Zero the scale with two empty tubs first. This is peels, bones and shells."],
+  ["Weigh the two tubs on their own.", "Zero the scale with two empty tubs first. This is unavoidable waste."],
   ["Log the three weights", "in kg before emptying. The app works out the avoidable waste for you."],
 ];
 
@@ -102,7 +102,7 @@ export default async function SopPage() {
           <dd className="text-right">+ 5.1 kg</dd>
           <dt className="border-t border-line pt-1.5 font-semibold">Total food waste</dt>
           <dd className="border-t border-line pt-1.5 text-right font-semibold">9.7 kg</dd>
-          <dt>The two tubs (peels, bones, shells)</dt>
+          <dt>The two tubs (unavoidable waste)</dt>
           <dd className="text-right">− 5.7 kg</dd>
           <dt className="border-t border-line pt-1.5 font-semibold">Avoidable waste</dt>
           <dd className="border-t border-line pt-1.5 text-right font-semibold">4.0 kg</dd>

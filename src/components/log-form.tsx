@@ -294,11 +294,7 @@ export function LogForm({ d }: { d: LogDefaults }) {
       <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-3">
         <KgInput
           id="tubsKg"
-          label={
-            <>
-              Peels, bones and shells only <span className="font-normal text-muted">(optional)</span>
-            </>
-          }
+          label="Peels, bones and shells only (unavoidable)"
           value={tubs}
           onChange={setTubs}
           error={
